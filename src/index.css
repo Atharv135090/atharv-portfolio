@@ -142,10 +142,42 @@ a:focus-visible {
   animation: shimmer 6s linear infinite;
 }
 
+/* Subtle pulse for the upcoming "COMING SOON" status pill */
+@keyframes soon-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 181, 71, 0.32);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(255, 181, 71, 0);
+    opacity: 0.86;
+  }
+}
+@keyframes soon-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.55);
+    opacity: 0.5;
+  }
+}
+.status-badge-soon {
+  animation: soon-glow 2.8s var(--ease-cine) infinite;
+}
+.status-dot-soon {
+  animation: soon-dot 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain,
   .light-streak,
-  .shimmer-text {
+  .shimmer-text,
+  .status-badge-soon,
+  .status-dot-soon {
     animation: none !important;
   }
   .light-streak {

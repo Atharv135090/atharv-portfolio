@@ -1,24 +1,72 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { profile } from '../data/portfolio';
-import { useSmoothScroll } from '../hooks/smoothScroll';
+import { useScrollLock, useSmoothScroll } from '../hooks/smoothScroll';
 import { EASE, Magnetic, Particles } from './fx';
 import { SeriesMark } from './Poster';
 
+const ctaItem = {
+  hidden: { opacity: 0, y: 20, scale: 0.9 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: EASE } },
+};
+
 export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
   const ref = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const firstOptionRef = useRef<HTMLAnchorElement>(null);
+  const [buildOpen, setBuildOpen] = useState(false);
   const { scrollTo } = useSmoothScroll();
+  useScrollLock(buildOpen);
+
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.2'] });
   const spacing = useTransform(scrollYProgress, [0, 1], ['0.6em', '0.02em']);
   const blur = useTransform(scrollYProgress, [0, 1], ['blur(16px)', 'blur(0px)']);
   const opacity = useTransform(scrollYProgress, [0.1, 0.9], [0, 1]);
 
-  const ctas = [
-    { label: "Let's Build", href: `mailto:${profile.email}?subject=${encodeURIComponent("Let's build something")}`, primary: true, cursor: 'play' },
-    { label: 'LinkedIn', href: profile.links.linkedin, cursor: 'link' },
-    { label: 'GitHub', href: profile.links.github, cursor: 'link' },
-    { label: 'Email', href: `mailto:${profile.email}`, cursor: 'link' },
+  const secondaryCtas = [
+    { label: 'LinkedIn', href: profile.links.linkedin },
+    { label: 'GitHub', href: profile.links.github },
+    { label: 'Medium', href: profile.links.medium },
+    { label: 'LeetCode', href: profile.links.leetcode },
+    { label: 'Email', href: `mailto:${profile.email}` },
   ];
+
+  useEffect(() => {
+    if (!buildOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => firstOptionRef.current?.focus({ preventScroll: true }), 0);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setBuildOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusable = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+      ).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKey);
+      (triggerRef.current ?? previouslyFocused)?.focus?.({ preventScroll: true });
+    };
+  }, [buildOpen]);
 
   return (
     <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-24 text-center">
@@ -58,21 +106,35 @@ export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
         viewport={{ once: true }}
         transition={{ staggerChildren: 0.08, delayChildren: 0.35 }}
       >
-        {ctas.map((c) => (
-          <motion.div key={c.label} variants={{ hidden: { opacity: 0, y: 20, scale: 0.9 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: EASE } } }}>
+        <motion.div variants={ctaItem}>
+          <Magnetic>
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={() => setBuildOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={buildOpen}
+              aria-controls="lets-build-options"
+              data-cursor="play"
+              className="flex min-h-12 items-center gap-2 rounded-full bg-crimson px-7 text-sm font-bold tracking-[0.12em] text-white shadow-[0_0_50px_rgba(229,19,43,0.5)] transition hover:bg-crimson-2"
+            >
+              <span>▶</span>
+              LET&apos;S BUILD
+            </button>
+          </Magnetic>
+        </motion.div>
+        {secondaryCtas.map((c) => (
+          <motion.div key={c.label} variants={ctaItem}>
             <Magnetic>
               <a
                 href={c.href}
                 target={c.href.startsWith('http') ? '_blank' : undefined}
                 rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
-                data-cursor={c.cursor}
-                className={`flex min-h-12 items-center gap-2 rounded-full px-7 text-sm font-bold tracking-[0.12em] transition ${
-                  c.primary ? 'bg-crimson text-white shadow-[0_0_50px_rgba(229,19,43,0.5)] hover:bg-crimson-2' : 'border border-white/25 text-bone hover:border-bone hover:bg-white/10'
-                }`}
+                data-cursor="link"
+                className="flex min-h-12 items-center gap-2 rounded-full border border-white/25 px-7 text-sm font-bold tracking-[0.12em] text-bone transition hover:border-bone hover:bg-white/10"
               >
-                {c.primary && <span>▶</span>}
                 {c.label.toUpperCase()}
-                {!c.primary && <span className="text-mist">↗</span>}
+                <span className="text-mist">↗</span>
               </a>
             </Magnetic>
           </motion.div>
@@ -96,6 +158,93 @@ export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
           © {new Date().getFullYear()} {profile.displayName}. A personal, streaming-inspired portfolio — not affiliated with any streaming service.
         </p>
       </footer>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {buildOpen && (
+              <motion.div
+                key="lets-build-dialog"
+                className="fixed inset-0 z-[160] flex items-center justify-center px-4 py-6"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="lets-build-title"
+              >
+                <motion.div
+                  className="absolute inset-0 bg-black/80 backdrop-blur-md"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setBuildOpen(false)}
+                />
+                <motion.div
+                  ref={panelRef}
+                  id="lets-build-options"
+                  className="relative max-h-[calc(100svh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-ink-2 p-6 text-left shadow-2xl ring-1 ring-white/15 sm:p-8"
+                  initial={{ opacity: 0, y: 24, scale: 0.96, filter: 'blur(10px)' }}
+                  animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: 16, scale: 0.98 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                >
+                  <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-crimson-2/80 to-transparent" />
+                  <button
+                    type="button"
+                    onClick={() => setBuildOpen(false)}
+                    aria-label="Close contact options"
+                    data-cursor="close"
+                    className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-bone transition hover:bg-white/20"
+                  >
+                    ✕
+                  </button>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.36em] text-crimson-2">The Next Episode</p>
+                  <h2 id="lets-build-title" className="mt-2 font-display text-[clamp(2.8rem,8vw,4.5rem)] leading-[0.88] tracking-wide text-bone">
+                    LET&apos;S BUILD
+                  </h2>
+                  <p className="mt-3 max-w-md text-sm leading-relaxed text-mist">
+                    Have a role, project or idea in mind? Choose how you want to start the conversation.
+                  </p>
+
+                  <div className="mt-6 grid gap-3">
+                    <a
+                      ref={firstOptionRef}
+                      href={`mailto:${profile.email}`}
+                      data-cursor="link"
+                      onClick={() => setBuildOpen(false)}
+                      className="group flex items-center justify-between gap-4 rounded-xl bg-bone px-5 py-4 text-ink transition hover:bg-white"
+                    >
+                      <span>
+                        <span className="block text-sm font-bold tracking-wide">Email Me</span>
+                        <span className="mt-0.5 block break-all text-xs text-ink/65">{profile.email}</span>
+                      </span>
+                      <span className="text-lg transition-transform group-hover:translate-x-0.5">↗</span>
+                    </a>
+                    <a
+                      href={profile.links.freelancer}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cursor="link"
+                      onClick={() => setBuildOpen(false)}
+                      className="glass group flex items-center justify-between gap-4 rounded-xl px-5 py-4 text-bone transition hover:bg-white/15"
+                    >
+                      <span>
+                        <span className="block text-sm font-bold tracking-wide">Hire Me on Freelancer</span>
+                        <span className="mt-0.5 block text-xs text-mist">freelancer.com/u/atharvs356</span>
+                      </span>
+                      <span className="text-lg transition-transform group-hover:translate-x-0.5">↗</span>
+                    </a>
+                  </div>
+
+                  <p className="mt-5 text-[11px] leading-relaxed text-smoke">
+                    Prefer another channel? LinkedIn, GitHub, Medium and LeetCode are linked above.
+                    <br />
+                    {profile.location} · {profile.phone}
+                  </p>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </section>
   );
 }

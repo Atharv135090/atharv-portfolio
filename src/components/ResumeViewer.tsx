@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { achievements, certifications, education, experience, profile, projects, skillCategories } from '../data/portfolio';
+import { achievements, certifications, completedProjects, education, experience, profile, projects, skillCategories } from '../data/portfolio';
 import { EASE, Magnetic, SectionHeading } from './fx';
 
 /** THE FULL STORY — a designed resume preview plus view / download actions. */
@@ -22,7 +22,7 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="font-serif text-3xl italic leading-tight text-bone">Every episode, on one page.</p>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            Education, training, projects, achievements and {certifications.length} certifications — view it here or take a copy with you.
+            Education, projects, skills, achievements and {certifications.length} certifications — view it here or take a copy with you.
           </p>
           <div className="mt-6 flex flex-col gap-3">
             <Magnetic className="w-full">
@@ -38,7 +38,7 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
             <Magnetic className="w-full">
               <a
                 href={profile.resumePdf}
-                download="Sushmita_Dasari_Resume.pdf"
+                download={profile.resumeFileName}
                 data-cursor="link"
                 className="glass flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-[15px] font-semibold text-bone transition hover:bg-white/15"
               >
@@ -49,7 +49,7 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
           <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-white/10 text-center">
             {[
               { v: education[0].score.replace('CGPA ', ''), k: 'CGPA' },
-              { v: String(projects.length), k: 'Originals' },
+              { v: String(completedProjects.length), k: 'Originals' },
               { v: String(certifications.length), k: 'Certs' },
             ].map((s) => (
               <div key={s.k} className="bg-ink-2 px-2 py-4">
@@ -122,39 +122,54 @@ export function ResumeSheet() {
                 <p className="text-xs text-smoke">{e.period}</p>
               </div>
               <p className="text-xs text-mist">
-                {e.degree} · <span className="text-bone/80">{e.score}</span>
+                {e.degree}
+                {e.board ? ` · ${e.board}` : ''} · <span className="text-bone/80">{e.score}</span>
               </p>
             </div>
           ))}
 
-          <H>Work Experience</H>
-          {experience.map((x) => (
-            <div key={x.company}>
-              <div className="flex flex-wrap justify-between gap-x-3">
-                <p className="text-sm font-semibold text-bone">
-                  {x.company} — {x.role}
-                </p>
-                <p className="text-xs text-smoke">{x.period}</p>
-              </div>
-              <ul className="mt-2 space-y-1.5">
-                {x.points.map((p) => (
-                  <li key={p} className="flex gap-2 text-xs leading-relaxed text-mist">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-crimson-2" />
-                    {p}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {experience.length > 0 && (
+            <>
+              <H>Work Experience</H>
+              {experience.map((x) => (
+                <div key={x.company}>
+                  <div className="flex flex-wrap justify-between gap-x-3">
+                    <p className="text-sm font-semibold text-bone">
+                      {x.company} — {x.role}
+                    </p>
+                    <p className="text-xs text-smoke">{x.period}</p>
+                  </div>
+                  <ul className="mt-2 space-y-1.5">
+                    {x.points.map((p) => (
+                      <li key={p} className="flex gap-2 text-xs leading-relaxed text-mist">
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-crimson-2" />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </>
+          )}
 
           <H>Projects</H>
           {projects.map((p) => (
             <div key={p.id} className="mb-3">
-              <div className="flex flex-wrap justify-between gap-x-3">
-                <p className="text-sm font-semibold text-bone">{p.title}</p>
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <p className="text-sm font-semibold text-bone">
+                  {p.title}
+                  {p.upcoming && (
+                    <span className="ml-2 inline-block rounded border border-[#ffb547]/50 px-1.5 py-px align-middle text-[9px] font-bold tracking-[0.14em] text-[#ffb547]">
+                      COMING SOON
+                    </span>
+                  )}
+                </p>
                 <p className="text-xs text-smoke">{p.year}</p>
               </div>
-              <p className="text-xs text-mist">{p.stack.join(', ')}</p>
+              <p className="text-xs text-mist">
+                {p.upcoming ? 'Planned stack: ' : ''}
+                {p.stack.join(', ')}
+              </p>
             </div>
           ))}
         </div>

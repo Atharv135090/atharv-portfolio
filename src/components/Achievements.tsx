@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { achievements, certifications } from '../data/portfolio';
+import { achievements, certifications, getPublicationUrl, publication } from '../data/portfolio';
 import { EASE, SectionHeading, Tilt } from './fx';
 import { RailButtons } from './Rail';
 
@@ -18,6 +18,7 @@ function Laurel({ side }: { side: 'l' | 'r' }) {
 export default function Achievements() {
   const rail = useRef<HTMLDivElement>(null);
   const issuers = Array.from(new Set(certifications.map((c) => c.issuer)));
+  const publicationUrl = getPublicationUrl();
 
   return (
     <>
@@ -73,30 +74,122 @@ export default function Achievements() {
         </div>
         <div className="group/rail relative">
           <div ref={rail} className="rail gutter flex snap-x gap-3 overflow-x-auto py-5">
-            {certifications.map((c, i) => (
-              <motion.a
-                key={c.name}
-                href={c.link}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="link"
-                className="group relative flex w-[230px] shrink-0 snap-start flex-col justify-between rounded-xl bg-ink-2 p-4 ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-white/30"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.04, ease: EASE }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-crimson-2">{c.issuer}</span>
-                  <span className="text-sm text-smoke transition group-hover:text-bone">↗</span>
-                </div>
-                <p className="mt-6 text-sm font-medium leading-snug text-bone">{c.name}</p>
-              </motion.a>
-            ))}
+            {certifications.map((c, i) => {
+              const className = `group relative flex w-[230px] shrink-0 snap-start flex-col rounded-xl bg-ink-2 p-4 ring-1 ring-white/10 transition ${
+                c.link ? 'hover:-translate-y-1 hover:ring-white/30' : ''
+              }`;
+              const body = (
+                <>
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-crimson-2">{c.issuer}</span>
+                    {c.link ? (
+                      <span className="text-sm text-smoke transition group-hover:text-bone">↗</span>
+                    ) : (
+                      <span aria-hidden className="text-xs text-smoke">✓</span>
+                    )}
+                  </div>
+                  <p className="mt-5 text-sm font-medium leading-snug text-bone">{c.name}</p>
+                  <p className="mt-1 text-[11px] text-smoke">
+                    {c.provider ? `${c.provider} · ` : ''}
+                    {c.date}
+                    {c.expires ? ` · Expires ${c.expires}` : ''}
+                  </p>
+                  {(c.meta || c.status) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      {c.status && (
+                        <span className="rounded border border-[#46e3a8]/40 bg-[#46e3a8]/10 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#46e3a8]">
+                          {c.status}
+                        </span>
+                      )}
+                      {c.meta && (
+                        <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-mist">{c.meta}</span>
+                      )}
+                    </div>
+                  )}
+                  <p className="mt-3 text-[11.5px] leading-relaxed text-mist">{c.summary}</p>
+                  {c.link && (
+                    <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[11px] font-semibold tracking-wide text-bone underline decoration-crimson-2/60 underline-offset-4">
+                      {c.linkLabel ?? 'View credential'} ↗
+                    </span>
+                  )}
+                </>
+              );
+
+              const motionProps = {
+                initial: { opacity: 0, y: 20 },
+                whileInView: { opacity: 1, y: 0 },
+                viewport: { once: true },
+                transition: { duration: 0.5, delay: Math.min(i, 6) * 0.04, ease: EASE },
+              } as const;
+
+              return c.link ? (
+                <motion.a
+                  key={c.name}
+                  href={c.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="link"
+                  className={className}
+                  {...motionProps}
+                >
+                  {body}
+                </motion.a>
+              ) : (
+                <motion.div key={c.name} className={className} {...motionProps}>
+                  {body}
+                </motion.div>
+              );
+            })}
           </div>
           <RailButtons rail={rail} />
         </div>
       </div>
+
+      {/* Separate technical publication card — intentionally hidden until a real PDF or public Gumroad URL exists. */}
+      {publicationUrl && (
+        <div className="mt-16">
+          <div className="gutter mb-3 flex flex-wrap items-end justify-between gap-2">
+            <h3 className="font-sans text-lg font-semibold text-bone sm:text-2xl">Technical Publication</h3>
+            <p className="text-xs text-smoke">Notes & interview preparation</p>
+          </div>
+          <div className="gutter">
+            <motion.a
+              href={publicationUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="link"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, ease: EASE }}
+              className="group flex flex-col gap-6 rounded-2xl bg-ink-2 p-6 ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-white/30 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-crimson-2">{publication.label}</p>
+                <h3 className="mt-2 max-w-2xl font-display text-3xl leading-[0.95] tracking-wide text-bone sm:text-4xl">
+                  {publication.title}
+                </h3>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist">{publication.summary}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {[
+                    `${publication.pages} pages`,
+                    `${publication.chapters} chapters`,
+                    `${publication.interviewQuestions} interview questions`,
+                    ...publication.topics,
+                  ].map((item) => (
+                    <span key={item} className="glass rounded-full px-3 py-1 text-xs font-medium text-bone">
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <span className="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-bone px-6 text-sm font-bold text-ink transition group-hover:bg-white">
+                Open publication ↗
+              </span>
+            </motion.a>
+          </div>
+        </div>
+      )}
     </>
   );
 }

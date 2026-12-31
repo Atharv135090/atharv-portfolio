@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { projects, type Project } from '../data/portfolio';
+import { profile, projects, type Project } from '../data/portfolio';
 import { useScrollLock } from '../hooks/smoothScroll';
 import { EASE, Magnetic } from './fx';
 import { ProjectArt } from './Poster';
+import StatusBadge from './StatusBadge';
 
 const block = {
   hidden: { opacity: 0, y: 24, filter: 'blur(8px)' },
@@ -31,6 +32,14 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
   }, [project.id]);
 
   const more = projects.filter((p) => p.id !== project.id);
+  const upcoming = Boolean(project.upcoming);
+  const showLinks = !upcoming && Boolean(project.github || project.live);
+  const titleSize =
+    project.title.length > 40
+      ? 'text-[clamp(2.15rem,5.2vw,4.4rem)]'
+      : project.title.length > 25
+        ? 'text-[clamp(2.45rem,6.4vw,5.2rem)]'
+        : 'text-[clamp(2.8rem,8vw,6rem)]';
 
   return (
     <motion.div className="fixed inset-0 z-[140]" role="dialog" aria-modal="true" aria-labelledby={`title-${project.id}-modal`}>
@@ -67,12 +76,12 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
             </button>
             <div className="absolute inset-x-0 bottom-0 px-5 pb-6 sm:px-10">
               <motion.p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.34em] text-bone/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-                <span className="font-display text-xl tracking-normal text-crimson-2">S</span> ORIGINAL
+                <span className="font-display text-xl tracking-normal text-crimson-2">{profile.originalMark}</span> ORIGINAL
               </motion.p>
               <motion.h2
                 id={`title-${project.id}-modal`}
                 layoutId={`title-${project.id}`}
-                className="font-display text-[clamp(2.8rem,8vw,6rem)] leading-[0.86] tracking-wide text-bone"
+                className={`font-display leading-[0.88] tracking-wide text-bone ${titleSize}`}
                 transition={{ duration: 0.7, ease: EASE }}
               >
                 {project.title}
@@ -83,54 +92,83 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
           <motion.div className="px-5 pb-12 sm:px-10" initial="hidden" animate="show" transition={{ staggerChildren: 0.08, delayChildren: 0.25 }}>
             <motion.div variants={block} className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-mist">
               <span className="font-semibold text-[#46e3a8]">{project.year}</span>
-              <span className="h-1 w-1 rounded-full bg-smoke" />
+              <span className="hidden h-1 w-1 rounded-full bg-smoke sm:block" />
               <span>{project.genre}</span>
+              {project.status && (
+                <>
+                  <span className="hidden h-1 w-1 rounded-full bg-smoke sm:block" />
+                  <StatusBadge project={project} className="bg-[#ffb547]/10 px-2 py-0.5" />
+                </>
+              )}
             </motion.div>
 
             <motion.p variants={block} className="mt-4 max-w-3xl text-lg leading-relaxed text-bone sm:text-xl">
               {project.logline}
             </motion.p>
 
-            {project.github && (
+            {showLinks && (
               <motion.div variants={block} className="mt-6 flex flex-wrap gap-3">
-                <Magnetic>
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-cursor="link"
-                    className="flex min-h-12 items-center gap-2 rounded-md bg-bone px-6 text-[15px] font-bold text-ink transition hover:bg-white"
-                  >
-                    GitHub ↗
-                  </a>
-                </Magnetic>
+                {project.github && (
+                  <Magnetic>
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cursor="link"
+                      className="flex min-h-12 items-center gap-2 rounded-md bg-bone px-6 text-[15px] font-bold text-ink transition hover:bg-white"
+                    >
+                      GitHub ↗
+                    </a>
+                  </Magnetic>
+                )}
+                {project.live && (
+                  <Magnetic>
+                    <a
+                      href={project.live}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cursor="link"
+                      className={`flex min-h-12 items-center gap-2 rounded-md px-6 text-[15px] font-bold transition ${
+                        project.github
+                          ? 'glass text-bone hover:bg-white/15'
+                          : 'bg-bone text-ink hover:bg-white'
+                      }`}
+                    >
+                      Live Demo ↗
+                    </a>
+                  </Magnetic>
+                )}
               </motion.div>
             )}
 
-            {/* impact */}
-            <motion.section variants={block} className="mt-12">
-              <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">Result / Impact</h3>
-              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-3 lg:grid-cols-5">
-                {project.metrics.map((m, i) => (
-                  <motion.div
-                    key={m.label}
-                    className="bg-ink p-4 sm:p-5"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.5 + i * 0.07, duration: 0.5, ease: EASE }}
-                  >
-                    <p className="font-display text-4xl leading-none text-bone sm:text-5xl" style={{ color: i === 0 ? project.palette.accent : undefined }}>
-                      {m.value}
-                    </p>
-                    <p className="mt-2 text-xs leading-snug text-mist">{m.label}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.section>
+            {/* impact — shown only when verified metrics exist */}
+            {project.metrics && project.metrics.length > 0 && (
+              <motion.section variants={block} className="mt-12">
+                <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">Result / Impact</h3>
+                <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 sm:grid-cols-3 lg:grid-cols-5">
+                  {project.metrics.map((m, i) => (
+                    <motion.div
+                      key={m.label}
+                      className="bg-ink p-4 sm:p-5"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.5 + i * 0.07, duration: 0.5, ease: EASE }}
+                    >
+                      <p className="font-display text-4xl leading-none text-bone sm:text-5xl" style={{ color: i === 0 ? project.palette.accent : undefined }}>
+                        {m.value}
+                      </p>
+                      <p className="mt-2 text-xs leading-snug text-mist">{m.label}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.section>
+            )}
 
             <div className="mt-12 grid gap-10 lg:grid-cols-[3fr_2fr]">
               <motion.section variants={block}>
-                <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">My Contribution</h3>
+                <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">
+                  {upcoming ? 'About the Project' : 'My Contribution'}
+                </h3>
                 <ul className="space-y-4">
                   {project.build.map((b) => (
                     <li key={b} className="flex gap-3 text-[15px] leading-relaxed text-bone/85">
@@ -142,21 +180,42 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
               </motion.section>
               <div className="space-y-10">
                 <motion.section variants={block}>
-                  <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">Tech Stack</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {project.stack.map((t) => (
-                      <span key={t} className="glass rounded-full px-3 py-1.5 text-sm font-medium text-bone">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+                  <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">
+                    {upcoming ? 'Planned Tech Stack' : 'Tech Stack'}
+                  </h3>
+                  {upcoming && project.stackGroups ? (
+                    <dl className="space-y-3.5">
+                      {project.stackGroups.map((group) => (
+                        <div key={group.label}>
+                          <dt className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-smoke">{group.label}</dt>
+                          <dd className="flex flex-wrap gap-2">
+                            {group.items.map((t) => (
+                              <span key={t} className="glass rounded-full px-3 py-1.5 text-sm font-medium text-bone">
+                                {t}
+                              </span>
+                            ))}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {project.stack.map((t) => (
+                        <span key={t} className="glass rounded-full px-3 py-1.5 text-sm font-medium text-bone">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </motion.section>
                 <motion.section variants={block}>
-                  <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">Key Features</h3>
+                  <h3 className="mb-4 text-[11px] font-bold uppercase tracking-[0.3em] text-crimson-2">
+                    {upcoming ? 'Planned Features' : 'Key Features'}
+                  </h3>
                   <ul className="space-y-2.5">
                     {project.features.map((f) => (
                       <li key={f} className="flex items-start gap-3 text-sm text-bone/85">
-                        <span className="text-crimson-2">✓</span>
+                        <span className={upcoming ? 'text-[#ffb547]' : 'text-crimson-2'}>{upcoming ? '→' : '✓'}</span>
                         {f}
                       </li>
                     ))}
@@ -182,7 +241,9 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
                     </div>
                     <div className="absolute inset-x-0 bottom-0 p-4">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-mist">{p.genre}</p>
-                      <p className="font-display text-3xl leading-none tracking-wide text-bone">{p.title}</p>
+                      <p className={`font-display leading-[0.95] tracking-wide text-bone ${p.title.length > 40 ? 'text-[clamp(1.15rem,2.3vw,1.85rem)]' : 'text-3xl'}`}>
+                        {p.title}
+                      </p>
                     </div>
                   </button>
                 ))}

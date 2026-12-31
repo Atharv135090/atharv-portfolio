@@ -88,6 +88,76 @@ export function ProjectArt({ project, className = '' }: { project: Project; clas
             <path d="M188 228 h190" strokeWidth="1" strokeOpacity="0.2" />
           </g>
         )}
+        {project.motif === 'market' && (
+          <g fill="none" stroke={a} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M228 112 h104 l-10 108 a10 10 0 0 1 -10 9 h-64 a10 10 0 0 1 -10 -9 z" strokeWidth="2" strokeOpacity="0.85" />
+            <path d="M256 112 v-12 a24 24 0 0 1 48 0 v12" strokeWidth="2" strokeOpacity="0.7" />
+            <path d="M254 146 h52 M254 168 h38 M254 190 h46" strokeWidth="4" strokeOpacity="0.35" />
+            <circle cx="336" cy="92" r="14" strokeWidth="2" strokeOpacity="0.7" />
+            <path d="M336 86 v12 M330 92 h12" strokeWidth="2" strokeOpacity="0.7" />
+          </g>
+        )}
+        {project.motif === 'route' && (
+          <g fill="none" stroke={a} strokeLinecap="round" strokeLinejoin="round">
+            <rect x="236" y="52" width="96" height="112" rx="18" strokeWidth="2" strokeOpacity="0.85" />
+            <rect x="252" y="70" width="64" height="38" rx="8" strokeWidth="1.5" strokeOpacity="0.55" />
+            <circle cx="262" cy="136" r="6" strokeWidth="2" />
+            <circle cx="306" cy="136" r="6" strokeWidth="2" />
+            <path d="M252 164 l-16 28 M316 164 l16 28" strokeWidth="2" strokeOpacity="0.75" />
+            <path d="M204 214 h156 M204 228 h120" strokeWidth="2" strokeOpacity="0.55" strokeDasharray="10 8" />
+            <circle cx="204" cy="214" r="7" fill={a} fillOpacity="0.8" />
+            <circle cx="360" cy="214" r="7" strokeWidth="2" strokeOpacity="0.7" />
+          </g>
+        )}
+        {project.motif === 'wave' && (
+          <g fill="none" stroke={a} strokeLinecap="round" strokeLinejoin="round">
+            <rect x="198" y="88" width="152" height="92" rx="14" strokeWidth="2" strokeOpacity="0.85" />
+            <circle cx="236" cy="134" r="16" strokeWidth="1.8" strokeOpacity="0.7" />
+            <circle cx="312" cy="134" r="16" strokeWidth="1.8" strokeOpacity="0.7" />
+            <circle cx="236" cy="134" r="4" fill={a} fillOpacity="0.8" stroke="none" />
+            <circle cx="312" cy="134" r="4" fill={a} fillOpacity="0.8" stroke="none" />
+            <path d="M252 134 h44" strokeWidth="3" strokeOpacity="0.5" />
+            <path d="M214 180 h120 l-10 20 h-100 z" strokeWidth="1.6" strokeOpacity="0.5" />
+            <path d="M172 110 q-16 24 0 48 M150 96 q-28 38 0 76" strokeWidth="1.8" strokeOpacity="0.45" />
+            <path d="M376 110 q16 24 0 48 M394 96 q24 34 4 68" strokeWidth="1.8" strokeOpacity="0.45" />
+          </g>
+        )}
+        {project.motif === 'ticket' && (
+          <g fill="none" stroke={a} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M204 84 h140 a12 12 0 0 1 12 12 v24 a16 16 0 0 0 0 32 v24 a12 12 0 0 1 -12 12 h-140 a12 12 0 0 1 -12 -12 v-24 a16 16 0 0 0 0 -32 v-24 a12 12 0 0 1 12 -12 z" strokeWidth="2" strokeOpacity="0.85" />
+            <path d="M294 92 v100" strokeWidth="1.6" strokeDasharray="6 8" strokeOpacity="0.55" />
+            <path d="M244 118 l34 20 l-34 20 z" fill={a} fillOpacity="0.75" stroke="none" />
+            <path d="M318 116 h16 M318 132 h16 M318 148 h10" strokeWidth="3" strokeOpacity="0.45" />
+          </g>
+        )}
+        {project.motif === 'sketch' && (
+          <g fill="none" stroke={a} strokeLinecap="round" strokeLinejoin="round">
+            {/* presentation canvas */}
+            <rect x="208" y="56" width="136" height="104" rx="12" strokeWidth="2" strokeOpacity="0.85" />
+            <path d="M208 78 h136" strokeWidth="1.2" strokeOpacity="0.35" />
+            <circle cx="221" cy="67" r="2.4" fill={a} fillOpacity="0.8" stroke="none" />
+            <circle cx="230" cy="67" r="2.4" fill={a} fillOpacity="0.5" stroke="none" />
+            <circle cx="239" cy="67" r="2.4" fill={a} fillOpacity="0.35" stroke="none" />
+            {/* live diagram generated on the canvas */}
+            <circle cx="244" cy="108" r="11" strokeWidth="1.8" strokeOpacity="0.85" />
+            <path d="M239 108 l4 4 l7 -8" strokeWidth="2" strokeOpacity="0.9" />
+            <rect x="280" y="96" width="48" height="24" rx="6" strokeWidth="1.8" strokeOpacity="0.75" />
+            <circle cx="306" cy="142" r="9" strokeWidth="1.8" strokeOpacity="0.6" />
+            <path d="M255 108 h25 M304 120 l2 13 M258 116 l40 20" strokeWidth="1.6" strokeOpacity="0.5" />
+            <path d="M288 104 h30 M288 112 h20" strokeWidth="2.4" strokeOpacity="0.4" />
+            {/* speech waveform — spoken concept */}
+            <g transform="translate(178 196)" strokeWidth="3">
+              {[8, 18, 30, 14, 38, 22, 10, 26, 12].map((h, i) => (
+                <line key={i} x1={i * 10} x2={i * 10} y1={-h / 2} y2={h / 2} strokeOpacity={0.4 + (i % 3) * 0.2} />
+              ))}
+            </g>
+            {/* speech converted into visuals */}
+            <path d="M218 178 C 236 168, 238 158, 250 148" strokeWidth="1.6" strokeOpacity="0.5" strokeDasharray="4 6" />
+            {/* AI sparkle */}
+            <path d="M318 36 l4.5 11 l11 4.5 l-11 4.5 l-4.5 11 l-4.5 -11 l-11 -4.5 l11 -4.5 z" fill={a} fillOpacity="0.8" stroke="none" />
+            <path d="M190 84 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 z" fill={a} fillOpacity="0.45" stroke="none" />
+          </g>
+        )}
       </svg>
     </PosterBackdrop>
   );

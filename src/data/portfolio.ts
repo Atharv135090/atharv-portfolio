@@ -1,69 +1,105 @@
 /**
- * Central portfolio data — generated from Sushmita's resume (Sushmita_dasari.pdf).
+ * Central portfolio data for Atharv Ramdas Shinde.
  * Every fact on the site comes from this file. Update it here and the whole site follows.
- * Nothing here should be added unless it appears on the resume.
+ * Only verified education, projects, certifications and achievements belong here.
  */
 
 export type Palette = { from: string; via: string; to: string; accent: string };
 
 export const profile = {
-  fullName: 'Dasari Venkata Ratna Sri Sushmita',
-  displayName: 'Sushmita Dasari',
-  firstName: 'SUSHMITA',
+  fullName: 'Atharv Ramdas Shinde',
+  displayName: 'Atharv Shinde',
+  firstName: 'ATHARV',
   seriesTag: 'THE SERIES',
   /** Fictional studio card shown at the very start of the opening sequence. */
-  originalLabel: 'A DASARI ORIGINAL',
-  role: 'Full-Stack Developer',
-  tagline: ['Full-Stack Developer', 'AI / ML', 'Java'],
+  originalLabel: 'AN ATHARV ORIGINAL',
+  originalMark: 'A',
+  role: 'Java Backend / Full Stack Developer',
+  tagline: 'I build clean, scalable Java backends.',
   intro:
-    'A B.Tech Artificial Intelligence & Machine Learning student (CGPA 9.10) and full-stack developer building AI-powered platforms, payment systems and multi-tenant SaaS with Java, Python, React, Node.js and Docker.',
-  location: 'Surampalem, Andhra Pradesh',
-  email: 'sushmitadasari17@gmail.com',
+    'I build clean, scalable Java backends. I am a B.E. Computer Engineering student at Smt. Kashibai Navale College of Engineering (SPPU), Pune, Maharashtra — CGPA 9.38 — focused on Java, Spring Boot, REST APIs, Hibernate/JPA, MySQL, software fundamentals and personal full-stack projects.',
+  location: 'Pune, Maharashtra, India',
+  email: 'atharvshinde13062005@gmail.com',
+  phone: '+91 7588631064',
   links: {
-    linkedin: 'https://www.linkedin.com/in/sushmita-dasari-227a40284/',
-    github: 'https://github.com/Sushmitadasari',
+    github: 'https://github.com/Atharv135090',
+    linkedin: 'https://www.linkedin.com/in/atharv-shinde-13abc5090/',
+    medium: 'https://medium.com/@atharvshinde13',
+    leetcode: 'https://leetcode.com/u/Atharv5090/',
+    freelancer: 'https://www.freelancer.com/u/atharvs356',
   },
-  resumePdf: '/assets/Sushmita_Dasari_Resume.pdf',
+  resumePdf: '/assets/atharv_shinde_java_fullstack_developer.pdf',
+  resumeFileName: 'atharv_shinde_java_fullstack_developer.pdf',
   portrait: {
     src: '/assets/portrait-720.webp',
     srcSet: '/assets/portrait-420.webp 420w, /assets/portrait-720.webp 720w, /assets/portrait-1100.webp 1100w',
-    alt: 'Portrait of Sushmita Dasari',
+    alt: 'Portrait of Atharv Shinde',
   },
-  interests: ['System Design', 'Cloud Computing (AWS)', 'Machine Learning'],
+  interests: [
+    'Java Backend',
+    'Spring Boot',
+    'REST APIs',
+    'Hibernate / JPA',
+    'MySQL',
+    'Full-Stack Projects',
+    'DSA',
+    'Generative AI',
+  ],
 };
 
-export const education = [
+export type Education = {
+  school: string;
+  place: string;
+  degree: string;
+  board?: string;
+  /** Short university label used in compact hero metadata. */
+  universityShort?: string;
+  period: string;
+  score: string;
+};
+
+export const education: Education[] = [
   {
-    school: 'Aditya Engineering College',
-    place: 'Surampalem',
-    degree: 'Bachelor of Technology — Artificial Intelligence and Machine Learning',
-    period: 'October 2023 – Present',
-    score: 'CGPA 9.10',
+    school: 'Smt. Kashibai Navale College of Engineering',
+    place: 'Pune, Maharashtra',
+    degree: 'B.E. Computer Engineering',
+    board: 'Savitribai Phule Pune University (SPPU)',
+    universityShort: 'SPPU',
+    period: '2023 – 2027',
+    score: 'CGPA 9.38',
   },
   {
-    school: 'Sri Chaitanya Junior College',
-    place: 'Kakinada',
-    degree: 'BIEAP — MPC',
-    period: 'June 2021 – May 2023',
-    score: 'Score 925/1000',
+    school: 'Shri Siddheshwar Junior College',
+    place: 'Baramati, Maharashtra',
+    degree: 'HSC',
+    board: 'Maharashtra State Board',
+    period: '2023',
+    score: '77.83%',
+  },
+  {
+    school: 'Mudhoji High School & Jr. College',
+    place: 'Phaltan, Maharashtra',
+    degree: 'SSC',
+    board: 'Maharashtra State Board',
+    period: '2021',
+    score: '89%',
   },
 ];
 
-export const experience = [
-  {
-    company: 'Technical Hub Pvt Ltd',
-    role: 'Trainee',
-    place: 'Surampalem, AP',
-    period: 'May 2025 – June 2026',
-    points: [
-      'Completed one year of intensive Full-Stack Development (FSD) training covering frontend, backend, database integration, and deployment workflows.',
-      'Developed responsive and functional web applications by implementing user interfaces, server-side logic, and database connectivity.',
-      'Deployed and managed web applications while applying version control, debugging, and end-to-end development practices.',
-    ],
-  },
-];
+export type Experience = {
+  company: string;
+  role: string;
+  place: string;
+  period: string;
+  points: string[];
+};
+
+/** No professional employment history is claimed on this portfolio. */
+export const experience: Experience[] = [];
 
 export type Metric = { value: string; label: string };
+
+export type ProjectMotif = 'shield' | 'flow' | 'tenants' | 'market' | 'route' | 'wave' | 'ticket' | 'sketch';
 
 export type Project = {
   id: string;
@@ -74,100 +110,227 @@ export type Project = {
   stack: string[];
   build: string[];
   features: string[];
-  metrics: Metric[];
+  /** Only include real, verified outcomes — omit when there are no verified metrics. */
+  metrics?: Metric[];
   /** Omit when the repository isn't public — the GitHub button is hidden instead of linking to a 404. */
   github?: string;
+  /** Omit unless the live deployment is operational and verified. */
+  live?: string;
+  /** Important visitor-facing status, such as work-in-progress notices. */
+  status?: string;
+  /** Marks an upcoming project whose features and stack are planned, not shipped. */
+  upcoming?: boolean;
+  /** Optional grouped stack used when a planned stack spans several layers. */
+  stackGroups?: { label: string; items: string[] }[];
   palette: Palette;
-  motif: 'shield' | 'flow' | 'tenants';
+  motif: ProjectMotif;
 };
 
 export const projects: Project[] = [
   {
-    id: 'policyguard-ai',
-    title: 'PolicyGuard AI',
+    id: 'meditrack',
+    title: 'MediTrack — Healthcare Appointment Management System',
     year: '2026',
-    genre: 'AI • NLP • LLM',
-    logline: 'An AI-powered policy analysis platform across web, browser extension, mobile and desktop applications.',
-    stack: ['Python', 'NLP', 'LLM', 'REST API'],
+    genre: 'Healthcare • Java Backend • REST APIs',
+    logline:
+      'A clinic management system for patient records, doctor profiles and healthcare appointments, built with Java 21 and Spring Boot.',
+    stack: ['Java 21', 'Spring Boot', 'Spring Data JPA', 'Hibernate', 'MySQL', 'Redis', 'Docker', 'REST APIs'],
     build: [
-      'Built an AI-powered policy analysis platform across web, browser extension, mobile, and desktop applications, processing 500+ policy documents with 92% accuracy and reducing manual review time by 60% across 8 policy categories.',
-      'Engineered LLM-based Q&A, key-information extraction, and REST API integration for 10+ document types, enabling real-time policy insights and reducing decision turnaround time by 45%.',
+      'Built a layered Spring Boot REST API with controllers, services and repositories for patient, doctor and appointment management.',
+      'Implemented JPA persistence for patients, doctors and appointments in MySQL, with BOOKED, COMPLETED and CANCELLED appointment statuses.',
+      'Integrated Redis caching for doctor queries with a database fallback when Redis is unavailable, and documented endpoints with Swagger / OpenAPI.',
+      'Containerized the application with Docker and added JUnit 5 and Mockito tests.',
     ],
     features: [
-      'LLM-based Q&A over policy documents',
-      'Key-information extraction',
-      'REST API integration for 10+ document types',
-      'Web, browser extension, mobile & desktop apps',
-      'Real-time policy insights',
+      'Patient management — add, view, search, update and delete records',
+      'Doctor management with specialization search and filters',
+      'Appointment booking, status updates, cancellation and search',
+      'Layered Controller–Service–Repository architecture',
+      'Redis caching with database fallback',
+      'Swagger / OpenAPI endpoint documentation',
+      'Docker containerization',
+      'JUnit 5 and Mockito tests',
     ],
-    metrics: [
-      { value: '500+', label: 'policy documents processed' },
-      { value: '92%', label: 'accuracy' },
-      { value: '60%', label: 'less manual review time' },
-      { value: '45%', label: 'faster decision turnaround' },
-      { value: '8', label: 'policy categories' },
-    ],
-    // The resume links to https://github.com/Sushmitadasari/PolicyGuard-AI, which is not public yet (404).
-    // Add `github: 'https://github.com/Sushmitadasari/PolicyGuard-AI',` back once the repo is public.
-    palette: { from: '#2a0610', via: '#7a0f24', to: '#0b0710', accent: '#ff3d5a' },
+    github: 'https://github.com/Atharv135090/MediTrack',
+    palette: { from: '#03150f', via: '#0d5a40', to: '#050a08', accent: '#46e3a8' },
     motif: 'shield',
   },
   {
-    id: 'payment-gateway',
-    title: 'Payment Gateway System',
+    id: 'shopease',
+    title: 'ShopEase — E-Commerce Application',
     year: '2026',
-    genre: 'Full-Stack • Fintech • Microservices',
-    logline: 'A full-stack UPI & card payment gateway built around a strict payment state machine.',
-    stack: ['Node.js', 'Express', 'PostgreSQL', 'React', 'Docker'],
+    genre: 'E-Commerce • Java Backend • Full Stack',
+    logline:
+      'A full-stack e-commerce application with Spring Boot REST APIs, MySQL persistence, and a JavaScript shopping cart and demo checkout.',
+    stack: ['Java', 'Spring Boot', 'REST APIs', 'Hibernate/JPA', 'MySQL', 'HTML', 'CSS', 'JavaScript'],
     build: [
-      'Built full-stack UPI & card payment gateway processing 1,000+ transactions at 99.8% uptime with a strict payment state machine (processing → success/failed).',
-      'Dockerized microservice architecture cut deployment setup by 70%; backend optimizations reduced API response time by 40% and tripled throughput under load.',
+      'Built REST APIs for user registration and login, products and orders using a layered Spring Boot architecture.',
+      'Designed JPA entity relationships for users, products, orders and order items with MySQL persistence.',
+      'Developed a JavaScript shopping cart and demo checkout with REST-based frontend/backend integration.',
+      'Added a Dockerfile to package and deploy the Spring Boot backend.',
     ],
     features: [
-      'UPI & card payments',
-      'Strict payment state machine (processing → success / failed)',
-      'Dockerized microservice architecture',
-      'Backend optimizations for load',
+      'Product listing and management',
+      'User registration and login',
+      'REST APIs for users, products and orders',
+      'JavaScript shopping cart and demo checkout',
+      'MySQL persistence with JPA entity relationships',
+      'Frontend/backend REST integration',
+      'Dockerized backend deployment',
     ],
-    metrics: [
-      { value: '1,000+', label: 'transactions processed' },
-      { value: '99.8%', label: 'uptime' },
-      { value: '70%', label: 'less deployment setup' },
-      { value: '40%', label: 'faster API response' },
-      { value: '3×', label: 'throughput under load' },
-    ],
-    github: 'https://github.com/Sushmitadasari/Payment-gateway-system-Project',
+    github: 'https://github.com/Atharv135090/shopify-ecommerce',
+    live: 'https://shopify-ecommerce-gilt.vercel.app/',
     palette: { from: '#1a0d02', via: '#8a4a07', to: '#0a0806', accent: '#ffb547' },
-    motif: 'flow',
+    motif: 'market',
   },
   {
-    id: 'multi-tenant-saas',
-    title: 'Multi-Tenant SaaS Platform',
+    id: 'railops',
+    title: 'RailOps — Train Management Backend',
     year: '2026',
-    genre: 'SaaS • Security • DevOps',
-    logline: 'Shared-database multi-tenancy with strict tenant isolation and 4-level JWT/RBAC.',
-    stack: ['Node.js', 'React', 'PostgreSQL', 'Docker Compose'],
+    genre: 'Railways • Java Backend • REST APIs',
+    logline:
+      'A Spring Boot backend for managing trains, stations and schedules, with source-to-destination train search.',
+    stack: ['Java 21', 'Spring Boot', 'REST APIs', 'Hibernate/JPA', 'MySQL'],
     build: [
-      'Architected shared-database multi-tenancy for 50+ concurrent tenants with strict tenant_id isolation and 4-level JWT/RBAC, achieving zero unauthorized-access incidents across 200+ users.',
-      'Implemented Docker Compose one-command deployment, reducing environment setup time from 45 minutes to under 2 minutes.',
+      'Developed train management REST APIs using Spring Boot and a layered architecture.',
+      'Implemented JPA entities and MySQL persistence for trains, stations and schedules.',
+      'Built train search by source and destination using station codes or station names.',
+      'Tested REST endpoints with Postman.',
     ],
     features: [
-      'Shared-database multi-tenancy',
-      'Strict tenant_id isolation',
-      '4-level JWT / RBAC',
-      'One-command Docker Compose deployment',
+      'Train management REST APIs',
+      'Source/destination search by station code or name',
+      'JPA entities for trains, stations and schedules',
+      'MySQL persistence with Hibernate/JPA',
+      'Postman API testing',
     ],
-    metrics: [
-      { value: '50+', label: 'concurrent tenants' },
-      { value: '200+', label: 'users' },
-      { value: '0', label: 'unauthorized-access incidents' },
-      { value: '45m → <2m', label: 'environment setup time' },
-    ],
-    github: 'https://github.com/Sushmitadasari/Multi-Tenant-SaaS-Platform',
+    github: 'https://github.com/Atharv135090/RailOps-Train-Backend-Application',
     palette: { from: '#04121f', via: '#0f4c6e', to: '#05080d', accent: '#4cc9ff' },
+    motif: 'route',
+  },
+  {
+    id: 'placement-hub',
+    title: 'Placement Hub — Placement Preparation Platform',
+    year: '2026',
+    genre: 'Full Stack • Firebase • AI Assistant',
+    logline:
+      'A role-based placement preparation platform for exploring companies and jobs, tracking applications and getting AI-assisted placement support.',
+    stack: ['React', 'Vite', 'Firebase', 'Firestore', 'Firebase Auth', 'Google GenAI'],
+    build: [
+      'Built a React single-page platform with student, admin and owner roles, protected admin routes and onboarding.',
+      'Implemented Firestore-backed companies, jobs, applications and announcements collections.',
+      'Integrated a Google GenAI-powered AI assistant with streaming responses for placement preparation.',
+      'Built a responsive React interface for desktop and mobile.',
+    ],
+    features: [
+      'Student, admin and owner roles with protected admin routes',
+      'Companies, jobs, applications and announcements in Firestore',
+      'Application tracking with statuses',
+      'Onboarding flow',
+      'Google GenAI assistant with streaming responses',
+      'Responsive React interface',
+    ],
+    github: 'https://github.com/Atharv135090/placement-hub',
+    live: 'https://placement-hub-beryl.vercel.app/',
+    palette: { from: '#120822', via: '#3d1a6e', to: '#07060c', accent: '#b98bff' },
     motif: 'tenants',
   },
+  {
+    id: 'retrodrive-fm',
+    title: 'RetroDrive FM — Retro Hindi Music Experience',
+    year: '2026',
+    genre: 'Music Player • Retro Interface • Web Audio',
+    status: 'IN DEVELOPMENT — PENDING FIXES',
+    logline:
+      'A cinematic retro Hindi music experience that pairs classic cassette-style playback with a night-drive atmosphere.',
+    stack: ['HTML', 'CSS', 'JavaScript', 'Web Audio API', 'Canvas', 'Supabase'],
+    build: [
+      'Built a cinematic retro Hindi music player with a cassette-inspired dashboard and night-drive atmosphere.',
+      'Implemented Supabase-backed playlist loading, a Web Audio visualizer, canvas effects, player controls, atmosphere modes and keyboard shortcuts.',
+      'Still in development — known fixes are pending before the experience is polished or production-ready.',
+    ],
+    features: [
+      'Retro Hindi music playback',
+      'Cassette-inspired player interface',
+      'Supabase-backed playlist',
+      'Web Audio visualizer and canvas effects',
+      'Night, Rain, Highway and Golden Hour atmosphere modes',
+      'Play/pause, next/previous, shuffle, repeat, seek and volume controls',
+      'Keyboard shortcuts',
+    ],
+    github: 'https://github.com/Atharv135090/retrodrive-fm',
+    live: 'https://atharv135090.github.io/retrodrive-fm/',
+    palette: { from: '#1a0620', via: '#7a1650', to: '#08050d', accent: '#ff5fa2' },
+    motif: 'wave',
+  },
+  {
+    id: 'bookmyshow',
+    title: 'BookMyShow — Java Full Stack Application',
+    year: '2026',
+    genre: 'Java Full Stack • Ticketing • Spring Boot',
+    logline:
+      'A personal full-stack movie ticket booking application inspired by the BookMyShow experience — not affiliated with or endorsed by BookMyShow.',
+    stack: ['Java 21', 'Spring Boot', 'REST APIs', 'Hibernate/JPA', 'MySQL', 'HTML', 'CSS', 'JavaScript'],
+    build: [
+      'Built a full-stack movie ticket booking application with user registration and login, movie listings and show timings.',
+      'Implemented seat selection, ticket booking and booking management with MySQL persistence and REST APIs.',
+      'Developed a responsive HTML, CSS and JavaScript frontend connected to the Spring Boot backend.',
+    ],
+    features: [
+      'User registration and login',
+      'Movie listings and show timings',
+      'Seat selection and ticket booking',
+      'Booking management',
+      'MySQL CRUD operations and REST APIs',
+      'Responsive frontend',
+    ],
+    github: 'https://github.com/Atharv135090/BookMyShow-Java-FullStack-App',
+    palette: { from: '#24060b', via: '#6e0d1d', to: '#09070a', accent: '#ff3d5a' },
+    motif: 'ticket',
+  },
+  {
+    id: 'orasketch',
+    title: 'OraSketch',
+    year: '2026',
+    genre: 'Final Year Project • AI-Powered Application',
+    status: 'COMING SOON',
+    upcoming: true,
+    logline:
+      'Turn Spoken Concepts into Visual Explanations. An upcoming AI-powered visual teaching assistant — a collaborative final-year project by a team of four.',
+    stack: ['React', 'Next.js', 'Node.js', 'Express', 'Python', 'Deepgram Nova-3', 'Groq / Gemini', 'SERP API', 'WebSockets', 'MongoDB / PostgreSQL'],
+    stackGroups: [
+      { label: 'Frontend', items: ['React', 'Next.js'] },
+      { label: 'Backend', items: ['Node.js', 'Express'] },
+      { label: 'AI Processing', items: ['Python'] },
+      { label: 'Speech Recognition', items: ['Deepgram Nova-3'] },
+      { label: 'LLM', items: ['Groq / Gemini'] },
+      { label: 'Visual Retrieval', items: ['SERP API'] },
+      { label: 'Communication', items: ['WebSockets'] },
+      { label: 'Database', items: ['MongoDB / PostgreSQL'] },
+    ],
+    build: [
+      'OraSketch is a collaborative final-year academic project developed by a team of four. It is presented as an upcoming project — the features and technology stack below are planned, not completed.',
+      'OraSketch is an AI-powered visual teaching assistant designed to transform live spoken explanations into relevant diagrams, images and educational visualisations.',
+      'Planned workflow: capture a presenter\'s speech, convert it into text using speech recognition, and analyse the discussion with Large Language Models to identify important concepts and topics.',
+      'Based on the context, the system is intended to suggest relevant visuals that presenters can select and arrange on an interactive whiteboard or presentation overlay.',
+      'The goal is to make complex concepts easier to understand while reducing the need for manually preparing diagrams and visual materials.',
+    ],
+    features: [
+      'Capture a presenter\'s live speech and convert it to text using speech recognition',
+      'Analyse the discussion with Large Language Models to identify important concepts and topics',
+      'Suggest context-relevant diagrams, images and educational visualisations',
+      'Select and arrange visuals on an interactive whiteboard or presentation overlay',
+      'Make complex concepts easier to understand and reduce manual diagram preparation',
+    ],
+    palette: { from: '#0a0f2b', via: '#3646b8', to: '#080914', accent: '#93c5fd' },
+    motif: 'sketch',
+  },
 ];
+
+/** Completed Originals and upcoming work are tracked separately so counts never imply shipped features. */
+export const completedProjects = projects.filter((p) => !p.upcoming);
+export const upcomingProjects = projects.filter((p) => p.upcoming);
+export const originalsSummary = `${completedProjects.length} Originals${upcomingProjects.length ? ` + ${upcomingProjects.length} Upcoming` : ''}`;
 
 export type Achievement = {
   id: string;
@@ -178,177 +341,307 @@ export type Achievement = {
   link?: string;
 };
 
+const forageCertificateUrl =
+  'https://www.theforage.com/completion-certificates/Sj7temL583QAYpHXD/E6McHJDKsQYh79moz_Sj7temL583QAYpHXD_696fb95ad6254630481e3a99_1769103421445_completion_certificate.pdf';
+const claudeVerificationUrl = 'https://academy.claude.com/verify/dfe3ad88d350ce3214ed655e875d48cf';
+
 export const achievements: Achievement[] = [
   {
-    id: 'algouniversity',
-    title: 'Tech Fellow',
-    org: 'AlgoUniversity',
-    detail: 'Selected through competitive national selection — advanced DSA, algorithm optimization, and competitive coding.',
-    laurel: 'National Selection',
+    id: 'academic-high',
+    title: 'CGPA 9.38',
+    org: 'B.E. Computer Engineering',
+    detail:
+      'Smt. Kashibai Navale College of Engineering, Pune · Savitribai Phule Pune University (SPPU) · 2023 – 2027.',
+    laurel: 'Academic High',
   },
   {
-    id: 'flipkart-grid',
-    title: 'Semi-Finalist',
-    org: 'Flipkart GRiD 7.0',
-    detail: 'Competed among top national engineering talent.',
-    laurel: 'Semi-Finalist',
-    link: 'https://drive.google.com/file/d/16pXA2hssyJqlYMr27wfi6U4bjKDLvh9f/view?usp=drive_link',
+    id: 'oracle-ai',
+    title: 'OCI AI Foundations',
+    org: 'Oracle University',
+    detail:
+      'Oracle Cloud Infrastructure Certified AI Foundations Associate (1Z0-1122-26) — PASSED with 98% · Dec 2026 – Dec 2028.',
+    laurel: 'Oracle Certified',
   },
   {
-    id: 'branch-topper',
-    title: 'AIML Branch Topper',
-    org: 'B.Tech AI & ML',
-    detail: '9.24 SGPA for the semester.',
-    laurel: 'Branch Topper',
+    id: 'jpmorgan-simulation',
+    title: 'Software Engineering Job Simulation',
+    org: 'JPMorgan Chase & Co. · Forage',
+    detail:
+      'Completed Jan 2026 — integrated Kafka with Spring Boot, implemented transaction processing and REST API integration.',
+    laurel: 'Job Simulation',
+    link: forageCertificateUrl,
   },
   {
-    id: 'competitive-coding',
-    title: '850+ Problems Solved',
-    org: 'LeetCode • GFG • CodeChef',
-    detail: 'LeetCode: 350+ DSA problems (peak rating 1442). GFG: 300+ problems (rating 1436). CodeChef: 200+ problems.',
-    laurel: 'Competitive Coding',
+    id: 'java-fullstack-program',
+    title: 'Java Full Stack Development Program',
+    org: 'Code For Success',
+    detail:
+      'Completed May 2025 — hands-on training in Core Java, JDBC, Servlets, MySQL, React, Spring Core and Spring Boot.',
+    laurel: 'Training Program',
   },
   {
-    id: 'hackerrank',
-    title: '5-Star Badges',
-    org: 'HackerRank',
-    detail: '5-star badges in C, Python, Java, and SQL.',
-    laurel: 'Four Languages',
+    id: 'claude-code-in-action',
+    title: 'Claude Code in Action',
+    org: 'Anthropic · Claude Academy',
+    detail:
+      'Completed Dec 2026 — AI-assisted software development, agentic workflows and Claude Code tools.',
+    laurel: 'Claude Academy',
+    link: claudeVerificationUrl,
   },
 ];
 
-export type Certification = { issuer: string; name: string; link: string };
+export type Certification = {
+  issuer: string;
+  name: string;
+  date: string;
+  /** Optional expiry shown beside the issue date. */
+  expires?: string;
+  provider?: string;
+  /** Exam code or other compact credential identifier. */
+  meta?: string;
+  status?: string;
+  summary: string;
+  link?: string;
+  linkLabel?: string;
+};
+
+const oracleAiCredentialUrl =
+  'https://www.linkedin.com/in/atharv-shinde-13abc5090/overlay/Certifications/1287356589/treasury/?profileId=ACoAAGNHaRMBpmkHk_EtZvjliugM3_198E52ncE';
 
 export const certifications: Certification[] = [
-  { issuer: 'NPTEL', name: 'Database Management System', link: 'https://drive.google.com/file/d/1MqkJHchXeaGD4S8mzPmEGxEYddAsxAjN/view?usp=drive_link' },
-  { issuer: 'NPTEL', name: 'Fundamentals of Artificial Intelligence', link: 'https://drive.google.com/file/d/1GqyUQ-lrE-bHaN457t6fIdssgGG4HMXf/view?usp=drive_link' },
-  { issuer: 'NPTEL', name: 'Deep Learning', link: 'https://drive.google.com/file/d/1PWSRP5SQDPzkoTCF3A24eIJoSpTwgsff/view?usp=sharing' },
-  { issuer: 'AWS', name: 'AWS Certified AI Practitioner', link: 'https://drive.google.com/file/d/1h8e5p0a9T6f5gBaOP2ROfwWHZfkkspGn/view?usp=drive_link' },
-  { issuer: 'AWS', name: 'AWS Academy Graduate – Cloud Foundations', link: 'https://www.credly.com/badges/2d4810f9-3dbe-444d-99b9-61312ea5e7df/public_url' },
-  { issuer: 'MongoDB', name: 'MongoDB Certified Associate Developer', link: 'https://www.credly.com/badges/fd3362bd-743a-4c4d-a68e-b1fdc5d46811/public_url' },
-  { issuer: 'GitHub', name: 'GitHub Foundations', link: 'https://drive.google.com/file/d/1o0fkCAMRWTg1oMwxlqu6t6wnOpBv66Vq/view?usp=sharing' },
-  { issuer: 'Pearson', name: 'IT Specialist – HTML and CSS', link: 'https://www.credly.com/badges/e4a55298-e396-41d8-a032-283aafe9fab7/public_url' },
-  { issuer: 'Oracle', name: 'Java Certified Foundations Associate', link: 'https://drive.google.com/file/d/1g-yyceHtLg_k2RWiOIJqH0MMcGlaH90P/view?usp=sharing' },
-  { issuer: 'Oracle', name: 'Oracle Certified Foundations Associate – Database', link: 'https://drive.google.com/file/d/10-DzabbcH2vHrI6bAohoT8czKRZMa2kV/view?usp=drive_link' },
-  { issuer: 'Cisco', name: 'HTML Essentials', link: 'https://www.credly.com/badges/eb27ca95-3b2a-4948-bef9-0385d1d49055/public_url' },
-  { issuer: 'Cisco', name: 'CSS Essentials', link: 'https://www.credly.com/badges/3b37497f-6a61-4889-af3c-ed337a460a0b/public_url' },
-  { issuer: 'Cisco', name: 'JavaScript Essentials 1', link: 'https://www.credly.com/badges/9cdd4d55-6ecc-463f-b254-811ccdd0539c/public_url' },
-  { issuer: 'Cisco', name: 'JavaScript Essentials 2', link: 'https://www.credly.com/badges/0e1b036e-4318-4c8e-b750-2aca77314442/public_url' },
-  { issuer: 'Cisco', name: 'Python Essentials 1', link: 'https://www.credly.com/badges/0e21e3eb-d8ef-4770-95d7-dcbd6f8696b1/public_url' },
-  { issuer: 'Udemy', name: 'Microsoft Azure Hands-On Training (AZ-900, AZ-104, AZ-305)', link: 'https://drive.google.com/file/d/1KrXClhY0nJ3Acxs7DioNf4Q1rpaMvgPT/view?usp=sharing' },
+  {
+    issuer: 'JPMorgan Chase & Co.',
+    name: 'Software Engineering Job Simulation',
+    provider: 'Forage',
+    date: 'Jan 2026',
+    summary:
+      'Integrated Kafka with Spring Boot, implemented transaction processing and REST API integration.',
+    link: forageCertificateUrl,
+    linkLabel: 'View credential',
+  },
+  {
+    issuer: 'Code For Success',
+    name: 'Java Full Stack Development Program',
+    date: 'May 2025',
+    summary:
+      'Hands-on training in Core Java, Exception Handling, Collections, Multithreading, JDBC, Servlets and MySQL; built applications with HTML, CSS, JavaScript, React, Spring Core and Spring Boot using Git and Maven.',
+  },
+  {
+    issuer: 'Anthropic',
+    name: 'Claude Code in Action',
+    provider: 'Claude Academy',
+    date: 'Dec 2026',
+    summary: 'AI-assisted software development, agentic workflows and Claude Code tools.',
+    link: claudeVerificationUrl,
+    linkLabel: 'Verify credential',
+  },
+  {
+    issuer: 'Oracle University',
+    name: 'Oracle Cloud Infrastructure Certified AI Foundations Associate',
+    date: 'Dec 2026',
+    expires: 'Dec 2028',
+    meta: 'Exam 1Z0-1122-26',
+    status: 'PASSED — 98%',
+    summary:
+      'Foundational knowledge of AI, Machine Learning (ML), Deep Learning (DL), Generative AI (GenAI), Large Language Models (LLMs), Retrieval-Augmented Generation (RAG) and Oracle Cloud Infrastructure (OCI) AI Services.',
+    link: oracleAiCredentialUrl,
+    linkLabel: 'View Credential',
+  },
 ];
+
+export type Publication = {
+  title: string;
+  label: string;
+  pages: number;
+  chapters: number;
+  interviewQuestions: number;
+  topics: string[];
+  summary: string;
+  /** Local public PDF path, e.g. /assets/spring-boot-masterclass.pdf. */
+  pdf?: string;
+  /** Public Gumroad product URL — never the seller dashboard. */
+  gumroadUrl?: string;
+};
+
+export const publication: Publication = {
+  title: 'Spring Boot Masterclass — Beginner-Friendly Notes & Java Backend Interview Preparation',
+  label: 'Technical Publication',
+  pages: 49,
+  chapters: 14,
+  interviewQuestions: 44,
+  topics: ['Spring Boot', 'Spring Security', 'REST APIs', 'Hibernate/JPA', 'Spring AI'],
+  summary:
+    'Beginner-friendly Spring Boot notes and Java backend interview preparation, organised into 14 chapters with 44 interview questions.',
+  // Deliberately left unset until an actual local PDF or public Gumroad product URL exists.
+  // Never paste the Gumroad seller dashboard here.
+  pdf: undefined,
+  gumroadUrl: undefined,
+};
+
+const GUMROAD_DASHBOARD_HOSTS = new Set(['app.gumroad.com']);
+
+/**
+ * Returns a visitor-safe publication URL, or null while the publication is not yet available.
+ * Rejects the Gumroad seller dashboard and anything that is not a public HTTPS Gumroad product.
+ */
+export function getPublicationUrl(pub: Publication = publication): string | null {
+  const pdf = pub.pdf?.trim();
+  if (pdf) return pdf;
+
+  const raw = pub.gumroadUrl?.trim();
+  if (!raw) return null;
+
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    if (url.protocol !== 'https:') return null;
+    if (GUMROAD_DASHBOARD_HOSTS.has(host)) return null;
+
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    if (host === 'gumroad.com') {
+      // Seller dashboard and generic product-management paths are never visitor links.
+      if (path === '/products' || path.startsWith('/products/')) return null;
+      if (path === '/') return null;
+    }
+
+    const isGumroad = host === 'gumroad.com' || host.endsWith('.gumroad.com');
+    return isGumroad ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 export type Skill = { name: string; mono: string; note?: string };
 export type SkillCategory = { id: string; title: string; subtitle: string; skills: Skill[] };
 
 export const skillCategories: SkillCategory[] = [
   {
-    id: 'languages',
-    title: 'Languages',
-    subtitle: 'Java is the primary language',
+    id: 'core-skills',
+    title: 'Core Skills',
+    subtitle: 'Fundamentals behind the backend',
     skills: [
       { name: 'Java', mono: 'Jv', note: 'Primary' },
-      { name: 'Python', mono: 'Py' },
-      { name: 'C', mono: 'C' },
-      { name: 'C++', mono: 'C+' },
+      { name: 'DSA', mono: 'Ds' },
+      { name: 'OOP', mono: 'Oo' },
+      { name: 'DBMS', mono: 'Db' },
+      { name: 'OS', mono: 'Os' },
+      { name: 'CN', mono: 'Cn' },
+      { name: 'Basic Python', mono: 'Bp' },
+    ],
+  },
+  {
+    id: 'backend-technologies',
+    title: 'Backend Technologies',
+    subtitle: 'Java backend engineering',
+    skills: [
+      { name: 'Spring Boot', mono: 'Sb', note: 'Primary' },
+      { name: 'Spring Security', mono: 'Ss' },
+      { name: 'REST APIs', mono: 'Ap' },
+      { name: 'Hibernate/JPA', mono: 'Hj' },
+      { name: 'JDBC', mono: 'Jd' },
+      { name: 'Servlets', mono: 'Sv' },
+      { name: 'Kafka', mono: 'Kf' },
+      { name: 'Redis', mono: 'Rd' },
+      { name: 'Microservices', mono: 'Ms' },
+      { name: 'Swagger', mono: 'Sw' },
     ],
   },
   {
     id: 'frontend',
     title: 'Frontend',
-    subtitle: 'Interfaces & the web platform',
+    subtitle: 'Web interfaces & client-side basics',
     skills: [
-      { name: 'React', mono: 'Re' },
       { name: 'HTML', mono: 'Ht' },
       { name: 'CSS', mono: 'Cs' },
       { name: 'JavaScript', mono: 'Js' },
+      { name: 'React.js (Basic)', mono: 'Re', note: 'Basic' },
     ],
   },
   {
-    id: 'backend',
-    title: 'Backend',
-    subtitle: 'Server-side logic',
+    id: 'database',
+    title: 'Database',
+    subtitle: 'Relational persistence',
+    skills: [{ name: 'MySQL', mono: 'My', note: 'Primary' }],
+  },
+  {
+    id: 'architecture-concepts',
+    title: 'Architecture Concepts',
+    subtitle: 'How the layers fit together',
     skills: [
-      { name: 'Node.js', mono: 'No' },
-      { name: 'Express.js', mono: 'Ex' },
+      { name: 'Layered Architecture', mono: 'La' },
+      { name: 'Controller-Service-Repository', mono: 'Cs' },
+      { name: 'REST-based application design', mono: 'Rd' },
     ],
   },
   {
-    id: 'infra',
-    title: 'Infra & Tools',
-    subtitle: 'Shipping & architecture',
+    id: 'tools',
+    title: 'Tools',
+    subtitle: 'Build, test & ship',
     skills: [
-      { name: 'Docker', mono: 'Dk' },
-      { name: 'Docker Compose', mono: 'Dc' },
-      { name: 'REST APIs', mono: 'Ap' },
-      { name: 'Microservices', mono: 'Ms' },
-      { name: 'JWT Auth', mono: 'Jw' },
-      { name: 'Git / GitHub', mono: 'Gt' },
+      { name: 'Git', mono: 'Gt' },
+      { name: 'GitHub', mono: 'Gh' },
       { name: 'Postman', mono: 'Pm' },
+      { name: 'Maven', mono: 'Mv' },
+      { name: 'IntelliJ IDEA', mono: 'Ij' },
+      { name: 'Eclipse', mono: 'Ec' },
     ],
   },
   {
-    id: 'databases',
-    title: 'Databases',
-    subtitle: 'Indexing • Normalization',
+    id: 'testing',
+    title: 'Testing',
+    subtitle: 'Confidence in every change',
     skills: [
-      { name: 'PostgreSQL', mono: 'Pg' },
-      { name: 'MongoDB', mono: 'Mg' },
-      { name: 'MySQL', mono: 'My' },
+      { name: 'JUnit', mono: 'Ju' },
+      { name: 'Mockito', mono: 'Mo' },
     ],
   },
   {
-    id: 'fundamentals',
-    title: 'CS Fundamentals',
-    subtitle: 'The foundations',
+    id: 'ai-technologies',
+    title: 'AI Technologies',
+    subtitle: 'Applied AI foundations',
     skills: [
-      { name: 'DSA', mono: 'Ds' },
-      { name: 'OS', mono: 'Os' },
-      { name: 'CN', mono: 'Cn' },
-      { name: 'DBMS', mono: 'Db' },
-      { name: 'OOPs', mono: 'Oo' },
-      { name: 'Collections', mono: 'Co' },
-      { name: 'Multithreading', mono: 'Mt' },
-    ],
-  },
-  {
-    id: 'interests',
-    title: 'Interests',
-    subtitle: 'Coming soon to the series',
-    skills: [
-      { name: 'System Design', mono: 'Sd' },
-      { name: 'Cloud Computing (AWS)', mono: 'Aw' },
-      { name: 'Machine Learning', mono: 'Ml' },
+      { name: 'Generative AI', mono: 'Ge' },
+      { name: 'Large Language Models', mono: 'Ll' },
+      { name: 'Retrieval-Augmented Generation', mono: 'Rg' },
+      { name: 'Spring AI', mono: 'Sa' },
     ],
   },
 ];
 
 /**
  * Factual cross-references shown when a skill card is hovered/tapped:
- * where the skill appears in the projects, certifications or achievements on the resume.
+ * where the skill appears in the projects, certifications or achievements on the site.
  */
 export const skillEvidence: Record<string, string[]> = {
-  Java: ['Oracle Java Certified Foundations Associate', 'HackerRank 5-star'],
-  Python: ['PolicyGuard AI', 'Cisco Python Essentials 1', 'HackerRank 5-star'],
-  C: ['HackerRank 5-star'],
-  React: ['Payment Gateway System', 'Multi-Tenant SaaS Platform'],
-  HTML: ['Pearson IT Specialist – HTML and CSS', 'Cisco HTML Essentials'],
-  CSS: ['Pearson IT Specialist – HTML and CSS', 'Cisco CSS Essentials'],
-  JavaScript: ['Cisco JavaScript Essentials 1 & 2'],
-  'Node.js': ['Payment Gateway System', 'Multi-Tenant SaaS Platform'],
-  'Express.js': ['Payment Gateway System'],
-  Docker: ['Payment Gateway System'],
-  'Docker Compose': ['Multi-Tenant SaaS Platform'],
-  'REST APIs': ['PolicyGuard AI'],
-  Microservices: ['Payment Gateway System'],
-  'JWT Auth': ['Multi-Tenant SaaS Platform'],
-  'Git / GitHub': ['GitHub Foundations'],
-  PostgreSQL: ['Payment Gateway System', 'Multi-Tenant SaaS Platform'],
-  MongoDB: ['MongoDB Certified Associate Developer'],
-  DBMS: ['NPTEL Database Management System', 'Oracle Database Foundations'],
-  DSA: ['AlgoUniversity Tech Fellow', '850+ problems solved'],
-  'Cloud Computing (AWS)': ['AWS Certified AI Practitioner', 'AWS Academy Cloud Foundations'],
-  'Machine Learning': ['B.Tech AI & ML', 'NPTEL Deep Learning'],
+  Java: ['MediTrack', 'RailOps', 'BookMyShow', 'Code For Success — Java Full Stack Development Program'],
+  DSA: ['Core Skills', 'LeetCode profile — @Atharv5090'],
+  OOP: ['Core Skills', 'Java Full Stack Development Program'],
+  DBMS: ['MediTrack', 'ShopEase', 'RailOps', 'BookMyShow'],
+  'Spring Boot': ['MediTrack', 'ShopEase', 'RailOps', 'BookMyShow', 'JPMorgan simulation'],
+  'REST APIs': ['MediTrack', 'ShopEase', 'RailOps', 'BookMyShow', 'JPMorgan simulation'],
+  'Hibernate/JPA': ['MediTrack', 'ShopEase', 'RailOps', 'BookMyShow'],
+  JDBC: ['Code For Success — Java Full Stack Development Program'],
+  Servlets: ['Code For Success — Java Full Stack Development Program'],
+  Kafka: ['JPMorgan Chase & Co. — Software Engineering Job Simulation'],
+  Redis: ['MediTrack — Redis caching layer'],
+  Swagger: ['MediTrack — Swagger / OpenAPI documentation'],
+  HTML: ['ShopEase', 'BookMyShow', 'Code For Success'],
+  CSS: ['ShopEase', 'BookMyShow', 'Code For Success'],
+  JavaScript: ['ShopEase', 'BookMyShow', 'Code For Success'],
+  'React.js (Basic)': ['Placement Hub', 'Code For Success — React basics'],
+  MySQL: ['MediTrack', 'ShopEase', 'RailOps', 'BookMyShow'],
+  'Layered Architecture': ['MediTrack', 'ShopEase', 'RailOps'],
+  'Controller-Service-Repository': ['MediTrack — layered architecture', 'RailOps — controller/service/repository structure'],
+  'REST-based application design': ['MediTrack', 'ShopEase', 'RailOps', 'BookMyShow', 'Placement Hub'],
+  Git: ['Code For Success — Git & Maven', 'Public project repositories on GitHub'],
+  GitHub: ['github.com/Atharv135090', 'Six public project repositories'],
+  Postman: ['RailOps — REST API testing'],
+  Maven: ['MediTrack', 'ShopEase', 'RailOps', 'BookMyShow', 'Code For Success'],
+  JUnit: ['MediTrack — JUnit 5 unit tests'],
+  Mockito: ['MediTrack — Mockito unit tests'],
+  'Generative AI': ['OCI Certified AI Foundations Associate', 'Placement Hub - AI assistant'],
+  'Large Language Models': ['OCI Certified AI Foundations Associate'],
+  'Retrieval-Augmented Generation': ['OCI Certified AI Foundations Associate'],
 };
 
 export type Episode = {
@@ -377,129 +670,90 @@ const jade: Palette = { from: '#03150f', via: '#0d5a40', to: '#050a08', accent: 
 export const seasons: Season[] = [
   {
     number: 1,
-    title: 'The Beginning',
+    title: 'Foundations',
     period: '2021 – 2023',
-    synopsis: 'Intermediate years at Sri Chaitanya Junior College, Kakinada — Mathematics, Physics and Chemistry.',
+    synopsis: 'School years in Phaltan and Baramati — building the academic base that led to Computer Engineering.',
     episodes: [
       {
         code: 'S01 E01',
-        title: 'The Foundation',
-        description: 'BIEAP, MPC at Sri Chaitanya Junior College, Kakinada — finishing with a score of 925/1000.',
-        tags: ['MPC', 'BIEAP'],
-        runtime: 'Jun 2021 – May 2023',
+        title: 'SSC — 89%',
+        description:
+          'Completed the Secondary School Certificate at Mudhoji High School & Jr. College, Phaltan under the Maharashtra State Board.',
+        tags: ['SSC', 'Maharashtra State Board', '89%'],
+        runtime: '2021',
         palette: amber,
+      },
+      {
+        code: 'S01 E02',
+        title: 'HSC — 77.83%',
+        description:
+          'Completed the Higher Secondary Certificate at Shri Siddheshwar Junior College, Baramati under the Maharashtra State Board.',
+        tags: ['HSC', 'Maharashtra State Board', '77.83%'],
+        runtime: '2023',
+        palette: jade,
       },
     ],
   },
   {
     number: 2,
-    title: 'Enter: AI & ML',
-    period: '2023 – Present',
-    synopsis: 'B.Tech in Artificial Intelligence and Machine Learning at Aditya Engineering College, Surampalem.',
+    title: 'Engineering',
+    period: '2023 – 2027',
+    synopsis:
+      'B.E. Computer Engineering at Smt. Kashibai Navale College of Engineering, Pune (SPPU), alongside the Java Full Stack Development Program.',
     episodes: [
       {
         code: 'S02 E01',
         title: 'The Engineer',
-        description: 'Bachelor of Technology in Artificial Intelligence and Machine Learning — CGPA 9.10.',
-        tags: ['B.Tech', 'AI & ML', 'CGPA 9.10'],
-        runtime: 'Oct 2023 – Present',
+        description:
+          'Pursuing B.E. Computer Engineering at Smt. Kashibai Navale College of Engineering, Pune — Savitribai Phule Pune University (SPPU) — with CGPA 9.38.',
+        tags: ['B.E. Computer Engineering', 'SPPU', 'CGPA 9.38'],
+        runtime: '2023 – 2027',
         palette: violet,
       },
       {
         code: 'S02 E02',
-        title: 'The Topper',
-        description: 'AIML Branch Topper with a 9.24 SGPA for the semester.',
-        tags: ['9.24 SGPA', 'Branch Topper'],
-        runtime: 'One semester',
+        title: 'Java Full Stack Program',
+        description:
+          'Completed the Java Full Stack Development Program at Code For Success — Core Java, JDBC, Servlets, MySQL, React, Spring Core and Spring Boot.',
+        tags: ['Code For Success', 'Java', 'Spring Boot', 'MySQL'],
+        runtime: 'May 2025',
         palette: crimson,
-      },
-      {
-        code: 'S02 E03',
-        title: 'The Problem Solver',
-        description: 'LeetCode 350+ (peak 1442), GFG 300+ (1436), CodeChef 200+ and HackerRank 5-star badges in C, Python, Java and SQL.',
-        tags: ['DSA', 'LeetCode', 'GFG', 'CodeChef', 'HackerRank'],
-        runtime: '850+ problems',
-        palette: jade,
       },
     ],
   },
   {
     number: 3,
-    title: 'Learning to Build',
+    title: 'Building and Learning',
     period: '2025 – 2026',
-    synopsis: 'One year of intensive Full-Stack Development training as a Trainee at Technical Hub Pvt Ltd.',
+    synopsis:
+      'Building Java backend and full-stack projects while earning certifications and creating a Spring Boot technical publication.',
     episodes: [
       {
         code: 'S03 E01',
-        title: 'The Trainee',
-        description: 'Intensive Full-Stack Development training covering frontend, backend, database integration and deployment workflows.',
-        tags: ['FSD', 'Frontend', 'Backend', 'Databases'],
-        runtime: 'May 2025 – Jun 2026',
-        palette: ocean,
-      },
-      {
-        code: 'S03 E02',
-        title: 'The Developer',
-        description: 'Developed responsive web applications — user interfaces, server-side logic and database connectivity.',
-        tags: ['React', 'Node.js', 'Express.js'],
-        runtime: 'Technical Hub',
-        palette: violet,
-      },
-      {
-        code: 'S03 E03',
-        title: 'The Deployer',
-        description: 'Deployed and managed web applications with version control, debugging and end-to-end development practices.',
-        tags: ['Git / GitHub', 'Deployment'],
-        runtime: 'Technical Hub',
-        palette: jade,
-      },
-    ],
-  },
-  {
-    number: 4,
-    title: 'Building Real Products',
-    period: '2026',
-    synopsis: 'Three Originals — an AI platform, a payment gateway and a multi-tenant SaaS — plus national-level recognition.',
-    episodes: [
-      {
-        code: 'S04 E01',
-        title: 'The AI Builder',
-        description: 'PolicyGuard AI — LLM-based Q&A and key-information extraction across 500+ policy documents at 92% accuracy.',
-        tags: ['Python', 'NLP', 'LLM'],
-        runtime: '2026',
+        title: 'The Java Backend Builder',
+        description:
+          'Building Spring Boot REST APIs and full-stack applications with Hibernate/JPA and MySQL — including MediTrack, ShopEase, RailOps, Placement Hub, RetroDrive FM and BookMyShow.',
+        tags: ['Spring Boot', 'REST APIs', 'Hibernate/JPA', 'MySQL'],
+        runtime: '2025 – 2026',
         palette: crimson,
       },
       {
-        code: 'S04 E02',
-        title: 'The Architect',
-        description: 'Payment Gateway System and Multi-Tenant SaaS Platform — state machines, microservices, tenant isolation and RBAC.',
-        tags: ['Node.js', 'PostgreSQL', 'Docker'],
+        code: 'S03 E02',
+        title: 'The Certified Learner',
+        description:
+          'Completed the JPMorgan Chase & Co. Software Engineering Job Simulation (Forage), Claude Code in Action (Anthropic / Claude Academy) and Oracle Cloud Infrastructure Certified AI Foundations Associate (1Z0-1122-26).',
+        tags: ['JPMorgan', 'Forage', 'Anthropic', 'Oracle'],
         runtime: '2026',
-        palette: amber,
-      },
-      {
-        code: 'S04 E03',
-        title: 'The Fellow',
-        description: 'Selected as a Tech Fellow at AlgoUniversity and reached the Semi-Finals of Flipkart GRiD 7.0.',
-        tags: ['AlgoUniversity', 'Flipkart GRiD 7.0'],
-        runtime: 'National stage',
         palette: ocean,
       },
-    ],
-  },
-  {
-    number: 5,
-    title: "What's Next",
-    period: 'Now streaming',
-    synopsis: 'The interests on the resume point to the next arc of the story.',
-    episodes: [
       {
-        code: 'S05 E01',
-        title: 'The Next Chapter',
-        description: 'Exploring System Design, Cloud Computing (AWS) and Machine Learning.',
-        tags: ['System Design', 'AWS', 'Machine Learning'],
-        runtime: 'In production',
-        palette: violet,
+        code: 'S03 E03',
+        title: 'Spring Boot Masterclass',
+        description:
+          'Created a beginner-friendly technical publication — 49 pages, 14 chapters and 44 interview questions for Java backend interview preparation.',
+        tags: ['Technical Publication', 'Spring Boot', 'Interview Prep'],
+        runtime: '2026',
+        palette: amber,
       },
     ],
   },
@@ -508,16 +762,16 @@ export const seasons: Season[] = [
 export type TopPick = { label: string; title: string; detail: string; palette: Palette };
 
 export const topPicks: TopPick[] = [
-  { label: 'Primary language', title: 'Java', detail: 'Listed as primary on the resume • Oracle certified', palette: amber },
-  { label: 'The AI Original', title: 'PolicyGuard AI', detail: '500+ documents • 92% accuracy', palette: crimson },
-  { label: 'Biggest stage', title: 'Flipkart GRiD 7.0', detail: 'Semi-Finalist', palette: ocean },
-  { label: 'National selection', title: 'AlgoUniversity', detail: 'Tech Fellow', palette: violet },
-  { label: 'Academic high', title: 'Branch Topper', detail: '9.24 SGPA in AI & ML', palette: jade },
-  { label: 'Cloud credential', title: 'AWS AI Practitioner', detail: 'AWS Certified', palette: amber },
-  { label: 'Problems solved', title: '850+', detail: 'LeetCode 350+ • GFG 300+ • CodeChef 200+', palette: crimson },
-  { label: 'The training arc', title: '1 Year of FSD', detail: 'Technical Hub Pvt Ltd', palette: ocean },
-  { label: 'Database credential', title: 'MongoDB', detail: 'Certified Associate Developer', palette: jade },
-  { label: 'Current focus', title: 'System Design', detail: 'with Cloud (AWS) & Machine Learning', palette: violet },
+  { label: 'Primary stack', title: 'Java + Spring Boot', detail: 'Backend focus • REST APIs & JPA', palette: amber },
+  { label: 'The Healthcare Original', title: 'MediTrack', detail: 'Java 21 • Spring Boot • Redis • MySQL', palette: jade },
+  { label: 'Full-Stack Original', title: 'ShopEase', detail: 'Spring Boot REST APIs • JavaScript cart', palette: amber },
+  { label: 'Backend Original', title: 'RailOps', detail: 'Train management & station search APIs', palette: ocean },
+  { label: 'Placement Original', title: 'Placement Hub', detail: 'React • Firebase • AI assistant', palette: violet },
+  { label: 'Retro Music Original', title: 'RetroDrive FM', detail: 'Retro Hindi music player • in development', palette: crimson },
+  { label: 'Ticketing Original', title: 'BookMyShow', detail: 'Java full-stack movie ticket booking', palette: ocean },
+  { label: 'Academic high', title: 'CGPA 9.38', detail: 'B.E. Computer Engineering • SPPU', palette: violet },
+  { label: 'Oracle credential', title: 'OCI AI Foundations', detail: '1Z0-1122-26 • PASSED — 98%', palette: amber },
+  { label: 'Professional learning', title: 'Claude Code in Action', detail: 'Anthropic / Claude Academy • Dec 2026', palette: jade },
 ];
 
 /** Slides for the "▶ Play Intro" cinematic sequence. */
@@ -526,44 +780,78 @@ export type IntroSlide = { kicker: string; title: string; lines: string[]; chips
 export const introSlides: IntroSlide[] = [
   {
     kicker: 'Education',
-    title: 'B.Tech · AI & ML',
-    lines: ['Aditya Engineering College, Surampalem', 'October 2023 – Present'],
-    chips: ['CGPA 9.10'],
+    title: 'B.E. Computer Engineering',
+    lines: [
+      'Smt. Kashibai Navale College of Engineering, Pune · SPPU',
+      '2023 – 2027 · CGPA 9.38 · Pune, Maharashtra',
+    ],
+    chips: ['CGPA 9.38', 'SPPU', '2023 – 2027'],
   },
   {
-    kicker: 'Skills',
-    title: 'Java first.',
-    lines: ['Python, C, C++ · React, Node.js, Express.js', 'PostgreSQL, MongoDB, MySQL · Docker, REST, JWT'],
-    chips: ['Java', 'Python', 'React', 'Node.js', 'Docker', 'PostgreSQL'],
+    kicker: 'Java & Backend Skills',
+    title: 'Backend-first. Full-stack too.',
+    lines: [
+      'Java · Spring Boot · Spring Security · REST APIs',
+      'Hibernate/JPA · JDBC · Servlets · Kafka · Redis · MySQL',
+      'Microservices · Swagger · JUnit · Mockito',
+    ],
+    chips: ['Java', 'Spring Boot', 'REST APIs', 'Hibernate/JPA', 'MySQL', 'Redis'],
   },
   {
-    kicker: 'Training',
-    title: 'The Training Arc',
-    lines: ['One year of intensive Full‑Stack Development training', 'Trainee · Technical Hub Pvt Ltd · May 2025 – June 2026', 'Frontend · Backend · Databases · Deployment'],
+    kicker: 'Main Projects',
+    title: 'Six Originals + One Upcoming',
+    lines: [
+      'MediTrack — healthcare appointment management in Java & Spring Boot',
+      'ShopEase — full-stack e-commerce with REST APIs and MySQL',
+      'RailOps · Placement Hub · RetroDrive FM · BookMyShow',
+      'OraSketch — COMING SOON · AI-powered visual teaching assistant (team final-year project)',
+    ],
+    chips: ['MediTrack', 'ShopEase', 'RailOps', 'Placement Hub', 'RetroDrive FM', 'BookMyShow', 'OraSketch'],
   },
   {
-    kicker: 'Projects',
-    title: 'Three Originals',
-    lines: ['PolicyGuard AI — 500+ documents, 92% accuracy', 'Payment Gateway — 1,000+ transactions, 99.8% uptime', 'Multi-Tenant SaaS — 50+ tenants, zero unauthorized access'],
+    kicker: 'Certifications',
+    title: 'Four Credentials',
+    lines: [
+      'JPMorgan Chase & Co. Software Engineering Job Simulation — Forage · Jan 2026',
+      'Java Full Stack Development Program — Code For Success · May 2025',
+      'Claude Code in Action — Anthropic / Claude Academy · Dec 2026',
+      'Oracle Cloud Infrastructure Certified AI Foundations Associate — PASSED 98% · Dec 2026 – Dec 2028',
+    ],
+    chips: ['Forage', 'Code For Success', 'Anthropic', 'Oracle'],
   },
   {
-    kicker: 'Achievements',
-    title: 'Top Moments',
-    lines: ['Tech Fellow — AlgoUniversity', 'Semi-Finalist — Flipkart GRiD 7.0', 'AIML Branch Topper — 9.24 SGPA'],
+    kicker: 'Spring Boot Masterclass',
+    title: 'Technical Publication',
+    lines: [
+      'Spring Boot Masterclass — Beginner-Friendly Notes & Java Backend Interview Preparation',
+      '49 pages · 14 chapters · 44 interview questions',
+      'Spring Boot · Spring Security · REST APIs · Hibernate/JPA · Spring AI',
+    ],
+    chips: ['49 Pages', '14 Chapters', '44 Interview Questions'],
   },
   {
-    kicker: 'Certified',
-    title: '16 Certifications',
-    lines: ['AWS · MongoDB · Oracle · GitHub · Pearson', 'NPTEL · Cisco · Udemy'],
+    kicker: 'Problem Solving',
+    title: 'DSA & Core CS',
+    lines: [
+      'Data Structures & Algorithms · OOP · DBMS · Operating Systems · Computer Networks',
+      'Practising consistently on LeetCode — leetcode.com/u/Atharv5090',
+      'Focused on clean, well-documented code and strong software fundamentals',
+    ],
+    chips: ['DSA', 'OOP', 'DBMS', 'OS', 'CN'],
   },
   {
-    kicker: 'Current mission',
-    title: 'Now exploring',
-    lines: ['System Design · Cloud Computing (AWS) · Machine Learning'],
+    kicker: 'Current Learning Focus',
+    title: 'Spring AI & Applied AI',
+    lines: [
+      'Generative AI · Large Language Models · Retrieval-Augmented Generation · Spring AI',
+      'Continuing Java backend and full-stack development with Spring Boot',
+      'Exploring AI-assisted development workflows',
+    ],
+    chips: ['Generative AI', 'LLMs', 'RAG', 'Spring AI'],
   },
 ];
 
-export type ProfileId = 'sushmita' | 'recruiter' | 'developer' | 'creative';
+export type ProfileId = 'atharv' | 'recruiter' | 'developer' | 'creative';
 export type SectionId = 'about' | 'journey' | 'originals' | 'picks' | 'skills' | 'moments' | 'story';
 
 export const viewerProfiles: {
@@ -574,8 +862,8 @@ export const viewerProfiles: {
   order: SectionId[];
 }[] = [
   {
-    id: 'sushmita',
-    name: 'Sushmita',
+    id: 'atharv',
+    name: 'Atharv',
     blurb: 'The full series, in order',
     color: '#e5132b',
     order: ['about', 'journey', 'originals', 'picks', 'skills', 'moments', 'story'],
@@ -604,11 +892,21 @@ export const viewerProfiles: {
 ];
 
 export const sectionMeta: Record<SectionId, { nav: string; card: string; meta: string; palette: Palette }> = {
-  about: { nav: 'About', card: 'About Me', meta: 'The Pilot • Education & training', palette: violet },
-  journey: { nav: 'Journey', card: 'My Journey', meta: `${seasons.length} Seasons • ${seasons.reduce((n, s) => n + s.episodes.length, 0)} Episodes`, palette: amber },
-  originals: { nav: 'Originals', card: 'My Projects', meta: `${projects.length} Originals • 2026`, palette: crimson },
-  picks: { nav: 'Top Picks', card: 'Top Picks', meta: 'Top 10 from the resume', palette: jade },
+  about: { nav: 'About', card: 'About Me', meta: 'The Pilot • Education & focus', palette: violet },
+  journey: {
+    nav: 'Journey',
+    card: 'My Journey',
+    meta: `${seasons.length} Seasons • ${seasons.reduce((n, s) => n + s.episodes.length, 0)} Episodes`,
+    palette: amber,
+  },
+  originals: { nav: 'Originals', card: 'My Projects', meta: `${originalsSummary} • 2026`, palette: crimson },
+  picks: { nav: 'Top Picks', card: 'Top Picks', meta: `${topPicks.length} Highlights • projects & credentials`, palette: jade },
   skills: { nav: 'Skills', card: 'My Skills', meta: `${skillCategories.length} Categories`, palette: ocean },
-  moments: { nav: 'Moments', card: 'My Achievements', meta: `${achievements.length} Moments • ${certifications.length} Certifications`, palette: crimson },
+  moments: {
+    nav: 'Moments',
+    card: 'My Achievements',
+    meta: `${achievements.length} Moments • ${certifications.length} Certifications`,
+    palette: crimson,
+  },
   story: { nav: 'Resume', card: 'The Full Story', meta: 'Resume • View & download', palette: violet },
 };
