@@ -405,8 +405,11 @@ export type Certification = {
   linkLabel?: string;
 };
 
+const javaFullStackCredentialUrl =
+  'https://www.linkedin.com/in/atharv-shinde-13abc5090/overlay/Certifications/2062190005/treasury?profileId=ACoAAGNHaRMBpmkHk_EtZvjliugM3_198E52ncE';
+
 const oracleAiCredentialUrl =
-  'https://www.linkedin.com/in/atharv-shinde-13abc5090/overlay/Certifications/1287356589/treasury/?profileId=ACoAAGNHaRMBpmkHk_EtZvjliugM3_198E52ncE';
+  'https://www.linkedin.com/in/atharv-shinde-13abc5090/overlay/Certifications/1287356589/treasury?profileId=ACoAAGNHaRMBpmkHk_EtZvjliugM3_198E52ncE';
 
 export const certifications: Certification[] = [
   {
@@ -425,6 +428,8 @@ export const certifications: Certification[] = [
     date: 'May 2025',
     summary:
       'Hands-on training in Core Java, Exception Handling, Collections, Multithreading, JDBC, Servlets and MySQL; built applications with HTML, CSS, JavaScript, React, Spring Core and Spring Boot using Git and Maven.',
+    link: javaFullStackCredentialUrl,
+    linkLabel: 'View Credential',
   },
   {
     issuer: 'Anthropic',
