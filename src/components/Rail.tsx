@@ -1,21 +1,36 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 /** Desktop arrow controls for a horizontal rail. Hidden on touch, where swiping is native. */
 export function RailButtons({ rail }: { rail: RefObject<HTMLDivElement | null> }) {
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(true);
+  const stateRef = useRef({ left: false, right: true });
 
   useEffect(() => {
     const el = rail.current;
     if (!el) return;
-    const update = () => {
-      setCanLeft(el.scrollLeft > 8);
-      setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const left = el.scrollLeft > 8;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 8;
+      if (left !== stateRef.current.left) {
+        stateRef.current.left = left;
+        setCanLeft(left);
+      }
+      if (right !== stateRef.current.right) {
+        stateRef.current.right = right;
+        setCanRight(right);
+      }
     };
-    update();
+    const update = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    measure();
     el.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', update, { passive: true });
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       el.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };

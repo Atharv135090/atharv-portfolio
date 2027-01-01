@@ -10,7 +10,7 @@ import { EASE, Magnetic } from './fx';
  */
 const TIMELINE = [
   { at: 300, beat: 1 }, // studio card
-  { at: 1900, beat: 2 }, // name
+  { at: 1300, beat: 2 }, // name — starts earlier so the LCP title isn't gated behind a long empty hold
   { at: 2700, beat: 3 }, // THE SERIES
   { at: 3400, beat: 4 }, // portrait
   { at: 4300, beat: 5 }, // role
@@ -38,7 +38,7 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
   return (
     <motion.div
       className="fixed inset-0 z-[120] overflow-hidden bg-black"
-      exit={{ opacity: 0, scale: 1.04, filter: 'blur(12px)' }}
+      exit={{ opacity: 0, scale: 1.04 }}
       transition={{ duration: 0.9, ease: EASE }}
       role="dialog"
       aria-label="Opening titles"
@@ -65,13 +65,13 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
             className="absolute inset-0 flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)' }}
+            exit={{ opacity: 0, scale: 1.03 }}
             transition={{ duration: 0.6 }}
           >
             <motion.p
-              className="font-sans text-xs font-semibold text-mist sm:text-sm"
-              initial={{ letterSpacing: '0.2em', opacity: 0 }}
-              animate={{ letterSpacing: '0.6em', opacity: 1 }}
+              className="font-sans text-xs font-semibold tracking-[0.6em] text-mist sm:text-sm"
+              initial={{ scaleX: 0.8, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
               transition={{ duration: 1.6, ease: EASE }}
             >
               {profile.originalLabel}
@@ -80,39 +80,44 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
         )}
       </AnimatePresence>
 
-      {/* portrait */}
-      <motion.div
-        className="absolute inset-x-0 bottom-0 z-0 mx-auto flex h-[68vh] max-w-[900px] items-end justify-center"
-        initial={{ opacity: 0, scale: 1.12, filter: 'blur(18px) brightness(0.3)' }}
-        animate={beat >= 4 ? { opacity: 1, scale: 1, filter: 'blur(0px) brightness(1)' } : {}}
-        transition={{ duration: 1.6, ease: EASE }}
-      >
-        <img
-          src={profile.portrait.src}
-          srcSet={profile.portrait.srcSet}
-          sizes="(max-width: 768px) 100vw, 900px"
-          alt={profile.portrait.alt}
-          className="h-full w-auto max-w-none object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_55%,transparent_98%)]"
-
-        />
-      </motion.div>
+      {/* portrait — mounted just before its reveal beat so it never competes with the opening title */}
+      {beat >= 3 && (
+        <motion.div
+          className="absolute inset-x-0 bottom-0 z-0 mx-auto flex h-[68vh] max-w-[900px] items-end justify-center"
+          initial={{ opacity: 0, scale: 1.12 }}
+          animate={beat >= 4 ? { opacity: 1, scale: 1 } : {}}
+          transition={{ duration: 1.6, ease: EASE }}
+        >
+          <img
+            src={profile.portrait.src}
+            srcSet={profile.portrait.srcSet}
+            sizes="(max-width: 768px) 68vh, 900px"
+            width={1100}
+            height={1100}
+            decoding="async"
+            fetchPriority="high"
+            alt={profile.portrait.alt}
+            className="h-full w-auto max-w-none object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_55%,transparent_98%)]"
+          />
+        </motion.div>
+      )}
       <div aria-hidden className="absolute inset-0 z-[1] bg-[radial-gradient(70%_60%_at_50%_40%,transparent_30%,rgba(0,0,0,0.85)_100%)]" />
 
       {/* title */}
       <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center">
         <motion.h1
-          className="font-display leading-[0.82] text-bone drop-shadow-[0_8px_40px_rgba(0,0,0,0.8)]"
+          className="font-display leading-[0.82] tracking-[0.04em] text-bone drop-shadow-[0_8px_40px_rgba(0,0,0,0.8)]"
           style={{ fontSize: 'clamp(4.6rem, 20vw, 15rem)' }}
-          initial={{ opacity: 0, scale: 1.3, filter: 'blur(20px)', letterSpacing: '0.5em' }}
-          animate={beat >= 2 ? { opacity: 1, scale: 1, filter: 'blur(0px)', letterSpacing: '0.04em', y: beat >= 4 ? '-30vh' : 0 } : {}}
+          initial={{ opacity: 0, scaleX: 1.35, scaleY: 1.3 }}
+          animate={beat >= 2 ? { opacity: 1, scaleX: 1, scaleY: 1, y: beat >= 4 ? '-30vh' : 0 } : {}}
           transition={{ duration: 1.3, ease: EASE }}
         >
           {profile.firstName}
         </motion.h1>
         <motion.p
-          className="font-sans text-sm font-bold text-crimson-2 [text-shadow:0_2px_20px_rgba(0,0,0,0.9)] sm:text-lg"
-          initial={{ opacity: 0, letterSpacing: '1.4em' }}
-          animate={beat >= 3 ? { opacity: 1, letterSpacing: '0.7em', y: beat >= 4 ? '-30vh' : 0 } : {}}
+          className="font-sans text-sm font-bold tracking-[0.7em] text-crimson-2 [text-shadow:0_2px_20px_rgba(0,0,0,0.9)] sm:text-lg"
+          initial={{ opacity: 0, scaleX: 1.35 }}
+          animate={beat >= 3 ? { opacity: 1, scaleX: 1, y: beat >= 4 ? '-30vh' : 0 } : {}}
           transition={{ duration: 1.1, ease: EASE }}
         >
           {profile.seriesTag}

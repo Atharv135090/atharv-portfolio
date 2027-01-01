@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { sectionMeta, viewerProfiles, type ProfileId, type SectionId } from '../data/portfolio';
 import { useSmoothScroll } from '../hooks/smoothScroll';
 import { SeriesMark } from './Poster';
 import { ProfileAvatar } from './ProfileSelector';
 import { EASE } from './fx';
 
-export default function Navbar({ order, profileId, onSwitch }: { order: SectionId[]; profileId: ProfileId; onSwitch: (id: ProfileId) => void }) {
-  const { scrollY } = useScroll();
+export default function Navbar({ order, profileId, onSwitch, sectionsReady = true }: { order: SectionId[]; profileId: ProfileId; onSwitch: (id: ProfileId) => void; sectionsReady?: boolean }) {
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -15,12 +14,41 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
   const [active, setActive] = useState<string>('top');
   const { scrollTo } = useSmoothScroll();
   const menuRef = useRef<HTMLDivElement>(null);
+  const chromeRef = useRef({ menu, mobileNav });
+  chromeRef.current.menu = menu;
+  chromeRef.current.mobileNav = mobileNav;
+  const flagsRef = useRef({ solid: false, hidden: false });
+  const lastScrollRef = useRef(typeof window === 'undefined' ? 0 : window.scrollY);
 
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setSolid(y > 40);
-    setHidden(y > 400 && y > prev && !menu && !mobileNav);
-  });
+  // One coalesced scroll pass (no Framer scroll MotionValues) that only commits
+  // React state when the bar actually changes state.
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const prev = lastScrollRef.current;
+      lastScrollRef.current = y;
+      const nextSolid = y > 40;
+      const nextHidden = y > 400 && y > prev && !chromeRef.current.menu && !chromeRef.current.mobileNav;
+      if (nextSolid !== flagsRef.current.solid) {
+        flagsRef.current.solid = nextSolid;
+        setSolid(nextSolid);
+      }
+      if (nextHidden !== flagsRef.current.hidden) {
+        flagsRef.current.hidden = nextHidden;
+        setHidden(nextHidden);
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     const ids = ['top', ...order];
@@ -35,7 +63,7 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
       if (el) io.observe(el);
     });
     return () => io.disconnect();
-  }, [order]);
+  }, [order, sectionsReady]);
 
   useEffect(() => {
     if (!menu) return;
@@ -60,8 +88,8 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
       transition={{ duration: 0.45, ease: EASE }}
     >
       <div
-        className={`gutter flex h-16 items-center justify-between gap-6 transition-[background,backdrop-filter] duration-500 md:h-[72px] ${
-          solid || mobileNav ? 'bg-ink/80 backdrop-blur-xl' : 'bg-gradient-to-b from-black/80 to-transparent'
+        className={`gutter flex h-16 items-center justify-between gap-6 transition-[background] duration-500 md:h-[72px] ${
+          solid || mobileNav ? 'bg-ink/90' : 'bg-gradient-to-b from-black/80 to-transparent'
         }`}
       >
         <div className="flex items-center gap-8 lg:gap-10">
@@ -106,7 +134,7 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.97 }}
                   transition={{ duration: 0.25, ease: EASE }}
-                  className="absolute right-0 top-12 w-60 origin-top-right rounded-xl border border-white/10 bg-ink-2/95 p-2 shadow-2xl backdrop-blur-xl"
+                  className="absolute right-0 top-12 w-60 origin-top-right rounded-xl border border-white/10 bg-ink-2/95 p-2 shadow-2xl"
                 >
                   <p className="px-3 pb-2 pt-1 text-[10px] font-semibold tracking-[0.24em] text-smoke">WHO&apos;S WATCHING?</p>
                   {viewerProfiles.map((p) => (
@@ -148,7 +176,7 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
         {mobileNav && (
           <motion.nav
             aria-label="Sections"
-            className="gutter border-b border-white/5 bg-ink/95 pb-6 pt-2 backdrop-blur-xl lg:hidden"
+            className="gutter border-b border-white/5 bg-ink/95 pb-6 pt-2 lg:hidden"
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}

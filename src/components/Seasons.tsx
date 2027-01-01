@@ -39,7 +39,7 @@ export default function Seasons() {
         ))}
       </div>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={season.number}
           initial={{ opacity: 0, x: 40, filter: 'blur(8px)' }}

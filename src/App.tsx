@@ -1,25 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { viewerProfiles, type ProfileId, type Project, type SectionId } from './data/portfolio';
+import { viewerProfiles, type ProfileId, type Project } from './data/portfolio';
 import { SmoothScrollProvider, useSmoothScroll } from './hooks/smoothScroll';
 import CustomCursor from './components/CustomCursor';
 import OpeningSequence from './components/OpeningSequence';
 import ProfileSelector from './components/ProfileSelector';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import ContinueWatching from './components/ContinueWatching';
-import Scene from './components/Scene';
-import About from './components/About';
-import Seasons from './components/Seasons';
-import Originals from './components/Originals';
-import TopPicks from './components/TopPicks';
-import Skills from './components/Skills';
-import Achievements from './components/Achievements';
-import ResumeSection from './components/ResumeViewer';
-import FinalCTA from './components/FinalCTA';
-import { EASE } from './components/fx';
 
-// Overlays are only needed on demand — split them out of the first load.
+// The home series and all overlays are only needed on demand — keep them out of the
+// first load, then warm the chunks while the browser is idle so transitions stay instant.
+const SeriesHome = lazy(() => import('./components/SeriesHome'));
 const PlayIntro = lazy(() => import('./components/PlayIntro'));
 const ProjectModal = lazy(() => import('./components/ProjectModal'));
 const ResumeModal = lazy(() => import('./components/ResumeModal'));
@@ -37,6 +26,32 @@ function readStoredProfile(): ProfileId | null {
   }
 }
 
+function whenIdle(fn: () => void) {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(fn, { timeout: 2200 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(fn, 1000);
+  return () => window.clearTimeout(id);
+}
+
+let homeWarmed = false;
+function warmHome() {
+  if (homeWarmed) return;
+  homeWarmed = true;
+  void import('./components/SeriesHome');
+  void import('./components/Sections');
+}
+
+let overlaysWarmed = false;
+function warmOverlays() {
+  if (overlaysWarmed) return;
+  overlaysWarmed = true;
+  void import('./components/PlayIntro');
+  void import('./components/ProjectModal');
+  void import('./components/ResumeModal');
+}
+
 export default function App() {
   return (
     <SmoothScrollProvider>
@@ -46,9 +61,8 @@ export default function App() {
 }
 
 function Series() {
-  const stored = readStoredProfile();
-  const [stage, setStage] = useState<Stage>(stored ? 'home' : 'opening');
-  const [profileId, setProfileId] = useState<ProfileId>(stored ?? 'atharv');
+  const [stage, setStage] = useState<Stage>(() => (readStoredProfile() ? 'home' : 'opening'));
+  const [profileId, setProfileId] = useState<ProfileId>(() => readStoredProfile() ?? 'atharv');
   const [playing, setPlaying] = useState(false);
   const [project, setProject] = useState<Project | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
@@ -57,11 +71,23 @@ function Series() {
 
   const order = viewerProfiles.find((p) => p.id === profileId)!.order;
 
+  // Warm the home chunks while the visitor is choosing a profile (off the opening
+  // screen, so the first load's unused-JS and LCP measurements stay clean).
+  useEffect(() => {
+    if (stage === 'profiles') warmHome();
+  }, [stage]);
+
   useEffect(() => {
     if (stage === 'home') return;
     lock();
     return unlock;
   }, [stage, lock, unlock]);
+
+  // Once the home is mounted, gently prefetch the overlay chunks in the background.
+  useEffect(() => {
+    if (stage !== 'home') return;
+    return whenIdle(warmOverlays);
+  }, [stage]);
 
   const pickProfile = useCallback(
     (id: ProfileId) => {
@@ -89,19 +115,14 @@ function Series() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const goProfiles = useCallback(() => setStage('profiles'), []);
+  const openPlay = useCallback(() => setPlaying(true), []);
+  const openResume = useCallback(() => setResumeOpen(true), []);
+  const openProject = useCallback((p: Project) => setProject(p), []);
+  const replay = useCallback(() => setStage('opening'), []);
   const closeIntro = useCallback(() => setPlaying(false), []);
   const closeProject = useCallback(() => setProject(null), []);
   const closeResume = useCallback(() => setResumeOpen(false), []);
-
-  const sections: Record<SectionId, ReactNode> = {
-    about: <About />,
-    journey: <Seasons />,
-    originals: <Originals onOpen={setProject} />,
-    picks: <TopPicks />,
-    skills: <Skills />,
-    moments: <Achievements />,
-    story: <ResumeSection onView={() => setResumeOpen(true)} />,
-  };
 
   return (
     <LayoutGroup>
@@ -109,24 +130,22 @@ function Series() {
       <CustomCursor />
 
       <AnimatePresence>
-        {stage === 'opening' && <OpeningSequence key="opening" onDone={() => setStage('profiles')} />}
+        {stage === 'opening' && <OpeningSequence key="opening" onDone={goProfiles} />}
         {stage === 'profiles' && <ProfileSelector key="profiles" onPick={pickProfile} />}
       </AnimatePresence>
 
       {stage === 'home' && (
-        <motion.div initial={{ opacity: 0, scale: 1.03, filter: 'blur(10px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 1, ease: EASE }}>
-          <Navbar order={order} profileId={profileId} onSwitch={pickProfile} />
-          <main>
-            <Hero key={`hero-${profileId}`} onPlay={() => setPlaying(true)} onResume={() => setResumeOpen(true)} />
-            <ContinueWatching order={order} />
-            {order.map((id) => (
-              <Scene key={id} id={id} className={id === 'originals' ? '!py-0 sm:!py-0' : ''}>
-                {sections[id]}
-              </Scene>
-            ))}
-            <FinalCTA onReplay={() => setStage('opening')} />
-          </main>
-        </motion.div>
+        <Suspense fallback={null}>
+          <SeriesHome
+            order={order}
+            profileId={profileId}
+            onSwitchProfile={pickProfile}
+            onPlay={openPlay}
+            onResume={openResume}
+            onOpenProject={openProject}
+            onReplay={replay}
+          />
+        </Suspense>
       )}
 
       <Suspense fallback={null}>

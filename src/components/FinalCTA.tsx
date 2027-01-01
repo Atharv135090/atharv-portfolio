@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { profile } from '../data/portfolio';
 import { useScrollLock, useSmoothScroll } from '../hooks/smoothScroll';
 import { EASE, Magnetic, Particles } from './fx';
@@ -12,18 +12,12 @@ const ctaItem = {
 };
 
 export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
-  const ref = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const firstOptionRef = useRef<HTMLAnchorElement>(null);
   const [buildOpen, setBuildOpen] = useState(false);
   const { scrollTo } = useSmoothScroll();
   useScrollLock(buildOpen);
-
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.2'] });
-  const spacing = useTransform(scrollYProgress, [0, 1], ['0.6em', '0.02em']);
-  const blur = useTransform(scrollYProgress, [0, 1], ['blur(16px)', 'blur(0px)']);
-  const opacity = useTransform(scrollYProgress, [0.1, 0.9], [0, 1]);
 
   const secondaryCtas = [
     { label: 'LinkedIn', href: profile.links.linkedin },
@@ -69,85 +63,107 @@ export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
   }, [buildOpen]);
 
   return (
-    <section id="contact" ref={ref} className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-24 text-center">
+    <section id="contact" className="cta-section relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-24 text-center">
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_60%,rgba(229,19,43,0.18),transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="light-streak left-[-10%] top-[22%] w-[45%]" style={{ animationDelay: '-1.5s', animationDuration: '9s' }} />
+        <span className="light-streak left-[18%] top-[68%] w-[55%]" style={{ animationDelay: '-5s', animationDuration: '11s' }} />
+        <span className="light-streak left-[-5%] top-[84%] w-[36%]" style={{ animationDelay: '-8s', animationDuration: '13s' }} />
+      </div>
       <Particles count={36} />
 
-      <motion.p
-        className="relative mb-6 text-[11px] font-bold uppercase tracking-[0.5em] text-crimson-2"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-      >
-        The Next Episode
-      </motion.p>
-      <motion.h2
-        className="relative font-display leading-[0.85] text-bone"
-        style={{ fontSize: 'clamp(3.4rem, 13vw, 12rem)', letterSpacing: spacing, filter: blur, opacity }}
-      >
-        TO BE CONTINUED…
-      </motion.h2>
+      <div className="relative flex w-full flex-col items-center">
+        <motion.p
+          className="relative mb-6 text-[11px] font-bold uppercase tracking-[0.5em] text-crimson-2"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+        >
+          The Next Episode
+        </motion.p>
+        {/* Scroll-linked reveal lives in CSS (view() timeline) so the end of the page
+            adds no JS scroll listener or per-frame style writes. */}
+        <div className="relative flex w-full flex-col items-center">
+          <div aria-hidden className="cta-pulse pointer-events-none" />
+          <h2 className="cta-reveal relative max-w-[15ch] font-display text-[clamp(2.7rem,8.5vw,9rem)] leading-[0.88] tracking-[0.02em] text-bone sm:max-w-[14ch]">
+            THE NEXT BUILD IS LOADING...
+          </h2>
+          <div aria-hidden className="cta-progress relative mt-8">
+            <span className="cta-progress-fill" />
+          </div>
+          <motion.p
+            className="relative mt-6 flex items-center justify-center text-[10px] font-bold uppercase tracking-[0.3em] text-crimson-2 sm:text-xs sm:tracking-[0.42em]"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, ease: EASE }}
+          >
+            JAVA × AI × INNOVATION
+            <span aria-hidden className="cta-cursor" />
+          </motion.p>
+        </div>
 
-      <motion.div
-        className="relative mt-12"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-10% 0px' }}
-        transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
-      >
-        <p className="font-sans text-2xl font-semibold tracking-[0.2em] text-bone sm:text-3xl">{profile.displayName.toUpperCase()}</p>
-        <p className="mt-2 text-xs font-semibold tracking-[0.4em] text-mist sm:text-sm">{profile.role.toUpperCase()}</p>
-      </motion.div>
-
-      <motion.div
-        className="relative mt-10 flex flex-wrap justify-center gap-3"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true }}
-        transition={{ staggerChildren: 0.08, delayChildren: 0.35 }}
-      >
-        <motion.div variants={ctaItem}>
-          <Magnetic>
-            <button
-              ref={triggerRef}
-              type="button"
-              onClick={() => setBuildOpen(true)}
-              aria-haspopup="dialog"
-              aria-expanded={buildOpen}
-              aria-controls="lets-build-options"
-              data-cursor="play"
-              className="flex min-h-12 items-center gap-2 rounded-full bg-crimson px-7 text-sm font-bold tracking-[0.12em] text-white shadow-[0_0_50px_rgba(229,19,43,0.5)] transition hover:bg-crimson-2"
-            >
-              <span>▶</span>
-              LET&apos;S BUILD
-            </button>
-          </Magnetic>
+        <motion.div
+          className="relative mt-12"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-10% 0px' }}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
+        >
+          <p className="font-sans text-2xl font-semibold tracking-[0.2em] text-bone sm:text-3xl">{profile.displayName.toUpperCase()}</p>
+          <p className="mt-2 text-xs font-semibold tracking-[0.4em] text-mist sm:text-sm">{profile.role.toUpperCase()}</p>
         </motion.div>
-        {secondaryCtas.map((c) => (
-          <motion.div key={c.label} variants={ctaItem}>
+
+        <motion.div
+          className="relative mt-10 flex flex-wrap justify-center gap-3"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          transition={{ staggerChildren: 0.08, delayChildren: 0.35 }}
+        >
+          <motion.div variants={ctaItem}>
             <Magnetic>
-              <a
-                href={c.href}
-                target={c.href.startsWith('http') ? '_blank' : undefined}
-                rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
-                data-cursor="link"
-                className="flex min-h-12 items-center gap-2 rounded-full border border-white/25 px-7 text-sm font-bold tracking-[0.12em] text-bone transition hover:border-bone hover:bg-white/10"
+              <button
+                ref={triggerRef}
+                type="button"
+                onClick={() => setBuildOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={buildOpen}
+                aria-controls="lets-build-options"
+                data-cursor="play"
+                className="flex min-h-12 items-center gap-2 rounded-full bg-crimson px-7 text-sm font-bold tracking-[0.12em] text-white shadow-[0_0_50px_rgba(229,19,43,0.5)] transition hover:bg-crimson-2"
               >
-                {c.label.toUpperCase()}
-                <span className="text-mist">↗</span>
-              </a>
+                <span>▶</span>
+                LET&apos;S BUILD
+              </button>
             </Magnetic>
           </motion.div>
-        ))}
-      </motion.div>
+          {secondaryCtas.map((c) => (
+            <motion.div key={c.label} variants={ctaItem}>
+              <Magnetic>
+                <a
+                  href={c.href}
+                  target={c.href.startsWith('http') ? '_blank' : undefined}
+                  rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
+                  data-cursor="link"
+                  className="flex min-h-12 items-center gap-2 rounded-full border border-white/25 px-7 text-sm font-bold tracking-[0.12em] text-bone transition hover:border-bone hover:bg-white/10"
+                >
+                  {c.label.toUpperCase()}
+                  <span className="text-mist">↗</span>
+                </a>
+              </Magnetic>
+            </motion.div>
+          ))}
+        </motion.div>
 
-      <div className="relative mt-16 flex flex-wrap justify-center gap-6 text-xs font-semibold tracking-[0.24em] text-smoke">
-        <button type="button" onClick={() => scrollTo(0, { offset: 0 })} className="hover:text-bone">
-          ↺ WATCH AGAIN
-        </button>
-        <button type="button" onClick={onReplay} className="hover:text-bone">
-          ▶ REPLAY OPENING
-        </button>
+        <div className="relative mt-16 flex flex-wrap justify-center gap-6 text-xs font-semibold tracking-[0.24em] text-smoke">
+          <button type="button" onClick={() => scrollTo(0, { offset: 0 })} className="hover:text-bone">
+            ↺ WATCH AGAIN
+          </button>
+          <button type="button" onClick={onReplay} className="hover:text-bone">
+            ▶ REPLAY OPENING
+          </button>
+        </div>
       </div>
 
       <footer className="absolute inset-x-0 bottom-0 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
@@ -171,7 +187,7 @@ export default function FinalCTA({ onReplay }: { onReplay: () => void }) {
                 aria-labelledby="lets-build-title"
               >
                 <motion.div
-                  className="absolute inset-0 bg-black/80 backdrop-blur-md"
+                  className="absolute inset-0 bg-black/85"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}

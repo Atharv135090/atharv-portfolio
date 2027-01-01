@@ -38,7 +38,7 @@ export default function Skills() {
 
         {/* skill cards */}
         <div className="min-h-[340px]">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div key={category.id} initial="hidden" animate="show" exit="exit" transition={{ staggerChildren: 0.05 }}>
               <motion.p
                 className="mb-5 text-sm text-mist"
@@ -79,7 +79,11 @@ function SkillCard({ skill, hue }: { skill: Skill; hue: string }) {
       className="group relative flex min-h-[148px] flex-col overflow-hidden rounded-xl bg-ink-2 p-4 text-left ring-1 ring-white/10 transition-shadow duration-500 hover:ring-white/20"
       style={{ boxShadow: open ? `0 18px 50px -12px ${hue}55, 0 0 0 1px ${hue}66` : undefined }}
     >
-      <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-2xl transition duration-500 group-hover:opacity-60" style={{ background: hue }} />
+      <div
+        aria-hidden
+        className="absolute -right-14 -top-14 h-40 w-40 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-50"
+        style={{ background: `radial-gradient(closest-side, ${hue}, transparent)` }}
+      />
       <motion.span
         className="relative flex h-12 w-12 items-center justify-center rounded-lg font-display text-2xl tracking-wide"
         style={{ background: `${hue}1f`, color: hue, boxShadow: `inset 0 0 0 1px ${hue}55` }}

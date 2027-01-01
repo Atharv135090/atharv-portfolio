@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion';
 import { originalsSummary, profile, projects, type Project } from '../data/portfolio';
 import { useDesktop, useReducedMotionPref } from '../hooks/useMedia';
 import { EASE, RevealText } from './fx';
@@ -50,14 +50,18 @@ function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
   const wrap = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [dist, setDist] = useState(0);
+  const distRef = useRef(0);
   const distMV = useMotionValue(0);
 
   useLayoutEffect(() => {
     const measure = () => {
       if (!track.current) return;
       const d = Math.max(0, track.current.scrollWidth - window.innerWidth);
-      setDist(d);
-      distMV.set(d);
+      if (d !== distRef.current) {
+        distRef.current = d;
+        setDist(d);
+        distMV.set(d);
+      }
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -70,15 +74,15 @@ function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
   }, [distMV]);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] });
-  const raw = useTransform([scrollYProgress, distMV], ([p, d]: number[]) => -p * d);
-  const x = useSpring(raw, { stiffness: 120, damping: 30, mass: 0.4 });
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  // Drive the track straight from the already-smoothed scroll progress (Lenis smooths
+  // the wheel); a JS spring here ran a second per-frame loop fighting the scroll position.
+  const x = useTransform([scrollYProgress, distMV], ([p, d]: number[]) => -p * d);
 
   return (
     <div ref={wrap} style={{ height: `calc(100vh + ${dist}px)` }} className="relative">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_50%,rgba(229,19,43,0.10),transparent_70%)]" />
-        <motion.div ref={track} style={{ x }} className="gutter relative flex items-center gap-8 pr-[12vw]" data-cursor="drag">
+        <motion.div ref={track} style={{ x, willChange: 'transform' }} className="gutter relative flex items-center gap-8 pr-[12vw]" data-cursor="drag">
           <Intro />
           {projects.map((p, i) => (
             <ProjectCard key={p.id} project={p} index={i} onOpen={() => onOpen(p)} />
@@ -88,7 +92,7 @@ function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
         <div className="gutter absolute inset-x-0 bottom-8 flex items-center gap-4">
           <span className="text-[10px] font-bold tracking-[0.3em] text-smoke">ORIGINALS</span>
           <div className="h-[2px] flex-1 overflow-hidden rounded bg-white/10">
-            <motion.div className="h-full origin-left bg-crimson" style={{ scaleX: bar }} />
+            <motion.div className="h-full origin-left bg-crimson" style={{ scaleX: scrollYProgress }} />
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { education, profile } from '../data/portfolio';
-import { useFinePointer } from '../hooks/useMedia';
+import { useFinePointer, useReducedMotionPref } from '../hooks/useMedia';
 import { useSmoothScroll } from '../hooks/smoothScroll';
 import { EASE, Magnetic, Particles } from './fx';
 import { SeriesMark } from './Poster';
@@ -11,10 +11,16 @@ const item = {
   hidden: { opacity: 0, y: 28, filter: 'blur(10px)' },
   show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.9, ease: EASE } },
 };
+const itemReduced = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.4, ease: EASE } },
+};
 
 export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResume: () => void }) {
   const ref = useRef<HTMLElement>(null);
+  const viewport = useRef({ w: 1, h: 1 });
   const fine = useFinePointer();
+  const reduced = useReducedMotionPref();
   const { scrollTo } = useSmoothScroll();
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
@@ -35,6 +41,42 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
   const chipX = useTransform(px, [-1, 1], [18, -18]);
   const chipY = useTransform(py, [-1, 1], [12, -12]);
   const glowX = useTransform(px, [-1, 1], ['-6%', '6%']);
+  const pointerRaf = useRef(0);
+  const pointerPos = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const setSize = () => {
+      viewport.current = { w: window.innerWidth, h: window.innerHeight };
+    };
+    setSize();
+    window.addEventListener('resize', setSize, { passive: true });
+    // Pause the looping CSS effects (shimmer, streaks, floating chips) while the hero is off screen.
+    const io = new IntersectionObserver(([entry]) => el.classList.toggle('hero-idle', !entry.isIntersecting));
+    io.observe(el);
+    return () => {
+      window.removeEventListener('resize', setSize);
+      io.disconnect();
+      if (pointerRaf.current) cancelAnimationFrame(pointerRaf.current);
+    };
+  }, []);
+
+  // Coalesce pointer moves to at most one motion-value update per frame.
+  const onHeroPointerMove = fine
+    ? (e: ReactPointerEvent<HTMLElement>) => {
+        pointerPos.current = { x: e.clientX, y: e.clientY };
+        if (pointerRaf.current) return;
+        pointerRaf.current = requestAnimationFrame(() => {
+          pointerRaf.current = 0;
+          const p = pointerPos.current;
+          if (!p) return;
+          const { w, h } = viewport.current;
+          mx.set((p.x / w) * 2 - 1);
+          my.set((p.y / h) * 2 - 1);
+        });
+      }
+    : undefined;
 
   const edu = education[0];
   const meta = [
@@ -56,16 +98,12 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
       id="top"
       ref={ref}
       className="relative min-h-[100svh] overflow-hidden"
-      onPointerMove={(e) => {
-        if (!fine) return;
-        mx.set((e.clientX / window.innerWidth) * 2 - 1);
-        my.set((e.clientY / window.innerHeight) * 2 - 1);
-      }}
+      onPointerMove={onHeroPointerMove}
     >
       {/* atmosphere */}
       <motion.div aria-hidden className="absolute inset-0" style={{ x: glowX }}>
-        <div className="absolute right-[-10%] top-[-10%] h-[90vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(229,19,43,0.38),rgba(229,19,43,0.08)_55%,transparent)] blur-2xl lg:right-[-4%] lg:w-[60vw]" />
-        <div className="absolute bottom-[-20%] left-[-10%] h-[70vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgba(90,20,120,0.25),transparent)] blur-2xl" />
+        <div className="absolute right-[-10%] top-[-10%] h-[90vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(229,19,43,0.38),rgba(229,19,43,0.08)_55%,transparent)] lg:right-[-4%] lg:w-[60vw]" />
+        <div className="absolute bottom-[-20%] left-[-10%] h-[70vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgba(90,20,120,0.25),transparent)]" />
       </motion.div>
       <Particles className="z-[1]" />
       <div aria-hidden className="absolute inset-0 z-[1] overflow-hidden">
@@ -82,9 +120,9 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
         <motion.div
           className="relative h-full w-full lg:h-[86vh]"
           style={{ rotateY: imgRotY, rotateX: imgRotX, x: imgShiftX, transformPerspective: 1200 }}
-          initial={{ clipPath: 'inset(100% -30% -10% -30%)', opacity: 0 }}
-          animate={{ clipPath: 'inset(-30% -30% -10% -30%)', opacity: 1 }}
-          transition={{ duration: 1.6, ease: EASE, delay: 0.1 }}
+          initial={reduced ? { opacity: 0 } : { clipPath: 'inset(100% -30% -10% -30%)', opacity: 0 }}
+          animate={reduced ? { opacity: 1 } : { clipPath: 'inset(-30% -30% -10% -30%)', opacity: 1 }}
+          transition={{ duration: reduced ? 0.4 : 1.6, ease: EASE, delay: reduced ? 0 : 0.1 }}
         >
           {/* rim light ring */}
           <div aria-hidden className="absolute bottom-[8%] left-1/2 h-[78%] w-[78%] -translate-x-1/2 rounded-full border border-crimson-2/20 shadow-[0_0_120px_rgba(229,19,43,0.35),inset_0_0_80px_rgba(229,19,43,0.18)]" />
@@ -92,8 +130,11 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
             src={profile.portrait.src}
             srcSet={profile.portrait.srcSet}
             sizes="(max-width: 1024px) 100vw, 54vw"
+            width={1100}
+            height={1100}
+            decoding="async"
+            fetchPriority="high"
             alt={profile.portrait.alt}
-
             className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 object-contain object-bottom drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)] [mask-image:linear-gradient(to_bottom,black_62%,transparent_97%)]"
           />
           {/* crimson rim light on the image edge */}
@@ -101,7 +142,7 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
 
           {/* floating UI chips */}
           {floating.map((f, i) => (
-            <FloatChip key={f.text} {...f} index={i} mx={chipX} my={chipY} />
+            <FloatChip key={f.text} {...f} index={i} mx={chipX} my={chipY} reduced={reduced} />
           ))}
         </motion.div>
       </motion.div>
@@ -119,17 +160,17 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
         initial="hidden"
         animate="show"
       >
-        <motion.div variants={item} className="mb-3 text-lg">
+        <motion.div variants={reduced ? itemReduced : item} className="mb-3 text-lg">
           <SeriesMark />
         </motion.div>
-        <motion.h1 variants={item} className="font-display leading-[0.82] tracking-[0.02em] text-bone" style={{ fontSize: 'clamp(4rem, 12vw, 11rem)' }}>
+        <motion.h1 variants={reduced ? itemReduced : item} className="font-display leading-[0.82] tracking-[0.02em] text-bone" style={{ fontSize: 'clamp(4rem, 12vw, 11rem)' }}>
           <span className="shimmer-text">{profile.displayName.toUpperCase()}</span>
         </motion.h1>
-        <motion.p variants={item} className="mt-1 font-sans text-sm font-bold tracking-[0.62em] text-crimson-2 sm:text-base">
+        <motion.p variants={reduced ? itemReduced : item} className="mt-1 font-sans text-sm font-bold tracking-[0.62em] text-crimson-2 sm:text-base">
           {profile.seriesTag}
         </motion.p>
 
-        <motion.div variants={item} className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] font-medium text-mist">
+        <motion.div variants={reduced ? itemReduced : item} className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] font-medium text-mist">
           <span className="rounded border border-white/25 px-1.5 py-px text-[10px] font-bold tracking-wider text-bone">B.E. CE</span>
           {meta.map((m, i) => (
             <span key={m} className="flex items-center gap-3">
@@ -139,19 +180,19 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
           ))}
         </motion.div>
 
-        <motion.p variants={item} className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/90 sm:text-xs sm:tracking-[0.34em]">
+        <motion.p variants={reduced ? itemReduced : item} className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-bone/90 sm:text-xs sm:tracking-[0.34em]">
           {profile.role}
         </motion.p>
 
-        <motion.p variants={item} className="mt-2 font-serif text-[clamp(1.25rem,2.2vw,1.65rem)] italic leading-snug text-bone">
+        <motion.p variants={reduced ? itemReduced : item} className="mt-2 font-serif text-[clamp(1.25rem,2.2vw,1.65rem)] italic leading-snug text-bone">
           {profile.tagline}
         </motion.p>
 
-        <motion.p variants={item} className="mt-3 max-w-xl text-[15px] leading-relaxed text-bone/80 sm:text-base">
+        <motion.p variants={reduced ? itemReduced : item} className="mt-3 max-w-xl text-[15px] leading-relaxed text-bone/80 sm:text-base">
           {profile.intro}
         </motion.p>
 
-        <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-3">
+        <motion.div variants={reduced ? itemReduced : item} className="mt-8 flex flex-wrap items-center gap-3">
           <Magnetic>
             <button
               type="button"
@@ -194,21 +235,21 @@ export default function Hero({ onPlay, onResume }: { onPlay: () => void; onResum
 
 type MV = ReturnType<typeof useTransform<number, number>>;
 
-function FloatChip({ text, sub, pos, depth, index, mx, my }: { text: string; sub: string; pos: string; depth: number; index: number; mx: MV; my: MV }) {
+function FloatChip({ text, sub, pos, depth, index, mx, my, reduced }: { text: string; sub: string; pos: string; depth: number; index: number; mx: MV; my: MV; reduced: boolean }) {
   const x = useTransform(mx, (n: number) => n * depth);
   const y = useTransform(my, (n: number) => n * depth);
   return (
     <motion.div
       className={`glass absolute hidden rounded-xl px-4 py-2.5 md:block ${pos}`}
       style={{ x, y }}
-      initial={{ opacity: 0, filter: 'blur(6px)' }}
-      animate={{ opacity: 1, filter: 'blur(0px)' }}
-      transition={{ duration: 0.9, delay: 1.2 + index * 0.18, ease: EASE }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, filter: 'blur(6px)' }}
+      animate={reduced ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }}
+      transition={{ duration: reduced ? 0.4 : 0.9, delay: reduced ? 0 : 1.2 + index * 0.18, ease: EASE }}
     >
-      <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 5 + index, repeat: Infinity, ease: 'easeInOut' }}>
+      <div className="float-chip" style={{ animationDuration: `${5 + index}s` }}>
         <p className="text-sm font-semibold text-bone">{text}</p>
         <p className="text-[10px] uppercase tracking-[0.2em] text-mist">{sub}</p>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
